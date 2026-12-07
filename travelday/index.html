@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Travel-Day Planner & Campground Setup Checklist - RV Toolkit</title>
+<meta name="description" content="Plan driving hours, rest and fuel stops, and arrival time, plus campsite set-up and breakdown checklists." />
+<link rel="canonical" href="https://blunthex1.github.io/rv-toolkit/travelday/" />
+<meta name="theme-color" content="#0f1115" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RV Toolkit" />
+<meta property="og:title" content="RV Travel-Day Planner &amp; Campground Setup Checklist - RV Toolkit" />
+<meta property="og:url" content="https://blunthex1.github.io/rv-toolkit/travelday/" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="Plan driving hours, rest and fuel stops, and arrival time, plus campsite set-up and breakdown checklists." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../tools/" aria-current="page">Tools</a></li><li><a href="../gear/">Gear</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Travel-Day &amp; Campground Planner</h1>
+<p class="lead">Plan your driving day, then run the arrival and departure checklists.</p>
+
+<section class="card">
+<h2>Travel-day planner</h2>
+<div class="grid">
+<div><label for="miles">Total miles</label><input id="miles" type="number" min="0" value="450"></div>
+<div><label for="mph">Average speed incl. traffic (mph)</label><input id="mph" type="number" min="10" value="55"></div>
+<div><label for="maxh">Max driving hours per day</label><input id="maxh" type="number" min="1" step="0.5" value="6"></div>
+<div><label for="brk">Rest break every (hours)</label><input id="brk" type="number" min="0.5" step="0.5" value="2"></div>
+<div><label for="brkm">Break length (min)</label><input id="brkm" type="number" min="0" value="20"></div>
+<div><label for="rng">Fuel range, loaded (miles)</label><input id="rng" type="number" min="50" value="250"></div>
+<div><label for="fuelm">Fuel stop length (min)</label><input id="fuelm" type="number" min="0" value="25"></div>
+<div><label for="dep">Departure time</label><input id="dep" type="time" value="08:00"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Driving time</div><div class="v" id="drive">-</div></div>
+<div class="stat"><div class="k">Travel days</div><div class="v" id="days">-</div></div>
+<div class="stat"><div class="k">Stops per day</div><div class="v" id="stops">-</div></div>
+<div class="stat"><div class="k">Arrival (day 1)</div><div class="v" id="arr">-</div></div>
+</div>
+<div class="msg" id="tmsg"></div>
+<p class="note">Fuel stops assume refueling at 80% of range. Towing speeds are lower than posted limits; plan conservatively and aim to arrive well before dark. Add time for hookup and set-up on arrival.</p>
+</section>
+
+<div class="row" style="margin-bottom:1rem">
+<button type="button" onclick="window.print()">Print checklists</button>
+<span class="note" style="margin:0">Progress is saved in this browser only (localStorage). Nothing is sent anywhere.</span>
+</div>
+<div id="lists"></div>
+<section class="rv-picks"><h2>Gear picks on Amazon</h2><p class="rv-sub">Affiliate links. As an Amazon Associate I earn from qualifying purchases. Check current price, reviews, and fitment on Amazon before buying.</p><ul><li><strong>RV tire pressure gauge (up to 100 PSI)</strong><span>Check cold pressure before every trip.</span><a href="https://www.amazon.com/s?k=RV+tire+pressure+gauge+100+psi&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>RV tire pressure monitoring system (TPMS)</strong><span>Live pressure and temperature alerts while towing.</span><a href="https://www.amazon.com/s?k=RV+TPMS+tire+pressure+monitoring+system&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>Camco RV wheel chocks, 2-pack (44414)</strong><span>Hold the trailer in place when unhitching or parking.</span><a href="https://www.amazon.com/dp/B00K1C1WC2?tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">View on Amazon</a></li><li><strong>Camco heavy-duty leveling blocks (44505)</strong><span>Interlocking blocks for single or dual wheels and jacks.</span><a href="https://www.amazon.com/dp/B00480BWCI?tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">View on Amazon</a></li></ul></section>
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+<p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you. See the <a href="../">home page</a> for details.</p>
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+function calc() {
+  const miles = num("miles"), mph = Math.max(num("mph"), 1), maxh = Math.max(num("maxh"), 0.5);
+  const brk = Math.max(num("brk"), 0.5), rng = Math.max(num("rng"), 1);
+  const drive = miles / mph;
+  const days = Math.max(1, Math.ceil(drive / maxh - 1e-9));
+  const dayDrive = drive / days, dayMiles = miles / days;
+  const fuelStops = Math.max(0, Math.ceil(dayMiles / (rng * 0.8)) - 1);
+  const restStops = Math.floor(dayDrive / brk);
+  const stops = Math.max(fuelStops, restStops);
+  const stopMin = Math.max(num("brkm"), fuelStops > 0 ? num("fuelm") : 0);
+  const dayTotal = dayDrive + stops * stopMin / 60;
+  const parts = ($("dep").value || "08:00").split(":");
+  const startMin = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  const arrMin = Math.round(startMin + dayTotal * 60);
+  const hh = Math.floor(arrMin / 60) % 24, mm = arrMin % 60;
+  const h12 = ((hh + 11) % 12) + 1, ap = hh < 12 ? "AM" : "PM";
+  $("drive").textContent = fmt(drive, 1) + " h";
+  $("days").textContent = fmt(days);
+  $("stops").textContent = fmt(stops);
+  $("arr").textContent = h12 + ":" + String(mm).padStart(2, "0") + " " + ap + (arrMin >= 1440 ? " (+1 day)" : "");
+  setMsg("tmsg", dayTotal > 9 ? "warn" : "ok", days > 1
+    ? "Split into " + days + " days of about " + fmt(dayMiles) + " miles and " + fmt(dayDrive, 1) + " h of driving each."
+    : "One travel day: about " + fmt(dayTotal, 1) + " h including stops.");
+}
+document.addEventListener("input", calc);
+calc();
+(function(){
+const LISTS = [["setup", "Arrival and campsite set-up", ["Walk the site before backing in: check height clearance, tight turns, and ground firmness", "Park and chock the wheels before unhitching; set the parking brake", "Level side to side first, then front to back; extend stabilizers last (stabilizers are not for lifting)", "Connect shore power with the breaker off, after checking the pedestal with an EMS or tester", "Connect fresh water through a regulator; check for leaks before turning on the pump", "Attach the sewer hose with a support, and keep the gray/black valves closed until you dump", "Extend the slides and awning (check overhead and underneath first)", "Turn on the fridge and water heater; confirm propane valves are open"]], ["breakdown", "Departure and breakdown", ["Drain and flush the tanks if needed; close the valves and cap the sewer outlet", "Disconnect and stow the water hose, shore-power cord, and sewer hose", "Retract the slides, awning, steps, stabilizers, and leveling jacks", "Close the roof vents and skylights, and lock the cabinets and windows", "Hitch up: coupler latched, pinned, chains crossed, breakaway cable attached, and lights tested", "Check tire pressures and lug nuts; walk around for low-hanging items and wheel chocks", "Set the brake controller and check mirrors", "Turn off propane at the tank (if your fridge/appliance instructions allow); secure all loose items"]]];
+const PFX = "rvtoolkit.travel.";
+
+const root = $("lists");
+LISTS.forEach(([id, title, items]) => {
+  const card = document.createElement("section"); card.className = "card";
+  const h = document.createElement("h2"); h.textContent = title; card.appendChild(h);
+  const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("div"); bar.appendChild(fill);
+  const prog = document.createElement("p"); prog.className = "note";
+  const ul = document.createElement("ul"); ul.className = "checklist";
+  const boxes = [];
+  const key = (i) => PFX + id + "." + i;
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    fill.style.width = (done / boxes.length * 100) + "%";
+    prog.textContent = done + " of " + boxes.length + " done";
+  };
+  items.forEach((text, i) => {
+    const li = document.createElement("li"); const lab = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    try { cb.checked = localStorage.getItem(key(i)) === "1"; } catch (e) {}
+    cb.addEventListener("change", () => { try { localStorage.setItem(key(i), cb.checked ? "1" : "0"); } catch (e) {} update(); });
+    const span = document.createElement("span"); span.textContent = text;
+    lab.append(cb, span); li.appendChild(lab); ul.appendChild(li); boxes.push(cb);
+  });
+  const reset = document.createElement("button"); reset.type = "button"; reset.className = "secondary"; reset.textContent = "Reset this list";
+  reset.addEventListener("click", () => { boxes.forEach((b, i) => { b.checked = false; try { localStorage.removeItem(key(i)); } catch (e) {} }); update(); });
+  card.append(bar, prog, ul, reset); root.appendChild(card); update();
+});
+})();
+
+</script>
+</body>
+</html>

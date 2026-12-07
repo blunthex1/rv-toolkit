@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fridge & Propane Runtime Calculator - RV Toolkit</title>
+<meta name="description" content="Estimate how long your RV propane lasts running the fridge, furnace, water heater, and stove." />
+<link rel="canonical" href="https://blunthex1.github.io/rv-toolkit/fridge/" />
+<meta name="theme-color" content="#0f1115" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RV Toolkit" />
+<meta property="og:title" content="Fridge &amp; Propane Runtime Calculator - RV Toolkit" />
+<meta property="og:url" content="https://blunthex1.github.io/rv-toolkit/fridge/" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="Estimate how long your RV propane lasts running the fridge, furnace, water heater, and stove." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../tools/" aria-current="page">Tools</a></li><li><a href="../gear/">Gear</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Fridge &amp; Propane Runtime</h1>
+<p class="lead">Estimate daily propane use for your fridge, furnace, water heater, and stove, and how many days your tanks will last.</p>
+
+<section class="card">
+<h2>Propane loads</h2>
+<p class="note" style="margin-top:0">BTU/hr is the appliance's input rating (on its data plate). Hours per day is how long it actually burns, not how long it is switched on.</p>
+<table>
+<thead><tr><th>Appliance</th><th>BTU/hr</th><th>Burn hours / day</th></tr></thead>
+<tbody id="prows"></tbody>
+</table>
+<div class="grid" style="margin-top:1rem">
+<div><label for="ptanks">Number of tanks</label><input id="ptanks" type="number" min="1" value="2"></div>
+<div><label for="plb">Propane per tank (lb)</label><input id="plb" type="number" min="1" value="20"></div>
+<div><label for="pfull">How full are they? (%)</label><input id="pfull" type="number" min="0" max="100" value="80"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Propane per day</div><div class="v" id="plbd">-</div></div>
+<div class="stat"><div class="k">Gallons per day</div><div class="v" id="pgd">-</div></div>
+<div class="stat"><div class="k">Fridge alone, per day</div><div class="v" id="pfr">-</div></div>
+<div class="stat"><div class="k">Propane on hand</div><div class="v" id="pon">-</div></div>
+<div class="stat"><div class="k">Days remaining</div><div class="v" id="pdays">-</div></div>
+</div>
+<p class="note">Propane holds about 21,600 BTU per pound and weighs about 4.2 lb per gallon. A 20 lb tank holds about 4.7 gallons when filled to the safe 80% level. Absorption refrigerators typically burn for a fraction of the day depending on the ambient temperature; set the duty cycle accordingly. Cold weather multiplies furnace use.</p>
+</section>
+<section class="card">
+<h2>Absorption fridge tips</h2>
+<ul style="padding-left:1.2rem">
+<li>Park level: an absorption fridge can be damaged by running while significantly out of level.</li>
+<li>Pre-chill the fridge with shore power or for 12-24 hours before loading it with food.</li>
+<li>Do not overpack. Airflow inside the fridge and at the rear cooling vents matters.</li>
+<li>Shade the rear fridge vent area and keep the roof vent clear; consider a small battery fan to improve cooling in hot weather.</li>
+<li>If you boondock for long periods, consider a 12V compressor fridge, and size the battery and solar to match (see the Battery &amp; Solar page).</li>
+</ul>
+</section>
+
+<section class="rv-picks"><h2>Gear picks on Amazon</h2><p class="rv-sub">Affiliate links. As an Amazon Associate I earn from qualifying purchases. Check current price, reviews, and fitment on Amazon before buying.</p><ul><li><strong>Propane tank level gauge</strong><span>Know how much propane is left before the trip.</span><a href="https://www.amazon.com/s?k=propane+tank+gauge+20+lb&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>RV propane and carbon monoxide detector (12V)</strong><span>Replace by the date printed on the unit.</span><a href="https://www.amazon.com/s?k=RV+propane+carbon+monoxide+detector+12V&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li></ul></section>
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+<p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you. See the <a href="../">home page</a> for details.</p>
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+const BTU_LB = 21600, LB_GAL = 4.2;
+const ROWS = [["Refrigerator (burn hours, not run hours)", 1000, 12], ["Furnace", 20000, 3], ["Water heater", 10000, 1], ["Stove / oven", 9000, 0.75]];
+ROWS.forEach((r, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="pb' + i + '" value="' + r[1] + '"></td>' +
+    '<td><input type="number" min="0" step="0.25" id="ph' + i + '" value="' + r[2] + '"></td>';
+  tr.firstChild.textContent = r[0];
+  $("prows").appendChild(tr);
+});
+function calc() {
+  const per = ROWS.map((r, i) => num("pb" + i) * num("ph" + i) / BTU_LB);
+  const lbDay = per.reduce((a, b) => a + b, 0);
+  const on = num("ptanks") * num("plb") * num("pfull") / 100;
+  $("plbd").textContent = fmt(lbDay, 2) + " lb";
+  $("pgd").textContent = fmt(lbDay / LB_GAL, 2) + " gal";
+  $("pfr").textContent = fmt(per[0], 2) + " lb";
+  $("pon").textContent = fmt(on, 1) + " lb";
+  $("pdays").textContent = lbDay > 0 ? fmt(on / lbDay, 1) + " days" : "No limit";
+}
+document.addEventListener("input", calc);
+calc();
+
+</script>
+</body>
+</html>

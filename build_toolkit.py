@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
+from datetime import date
 from html import escape as html_escape
+from html import unescape as html_escape_unescape
 from urllib.parse import urlencode
 from pathlib import Path
 from typing import Dict
+
+import rv_content_gear
+import rv_content_guides
+import rv_content_tools
 
 
 CALCULATOR_HTML = """<!DOCTYPE html>
@@ -2019,17 +2026,49 @@ WATCHLIST_EXAMPLE_JSON = """[
 LINKS_CHECKED_ON = "2026-12-07"
 
 # (label, path relative to site root). Home is the site root.
+SITE_URL = "https://blunthex1.github.io/rv-toolkit/"
+
 SITE_PAGES = [
     ("Home", ""),
-    ("Payload", "calculator/"),
-    ("Tires", "tires/"),
-    ("Electrical", "electrical/"),
-    ("Power & Solar", "power/"),
-    ("Propane & Water", "tanks/"),
-    ("Maintenance", "maintenance/"),
-    ("Towing", "towing/"),
-    ("Trip Cost", "trip/"),
+    ("Tools", "tools/"),
+    ("Gear", "gear/"),
+    ("Troubleshooting", "troubleshooting/"),
+    ("Glossary", "glossary/"),
+    ("FAQ", "faq/"),
     ("Owner's Manuals", "manuals/"),
+]
+
+# Pages not listed here highlight the "Tools" nav item.
+NAV_GROUP = {"gear/": "gear/", "troubleshooting/": "troubleshooting/", "glossary/": "glossary/",
+             "faq/": "faq/", "manuals/": "manuals/", "tools/": "tools/"}
+
+# (group, [(slug, name, blurb)]) shown on the Tools hub.
+TOOL_GROUPS = [
+    ("Weight, towing & tires", [
+        ("calculator", "Payload & Tongue Weight", "Check payload, tongue weight, and axle loads."),
+        ("towcap", "Tow Vehicle Capacity Check", "Payload, GVWR, GCWR, tow rating, and the heaviest trailer you can tow."),
+        ("towing", "Towing & Hitch Guide", "Quick safe-towing check, hitch classes, and tips."),
+        ("tires", "Tire Load, Pressure & Age", "Load per tire, DOT date code age, and pressure vs. temperature."),
+    ]),
+    ("Power, water & propane", [
+        ("electrical", "30/50 Amp Electrical Load", "See whether you are within shore-power limits."),
+        ("power", "Battery & Solar Sizing", "Size batteries, panels, controller, and inverter."),
+        ("generator", "Generator Sizing", "Running and surge watts, adjusted for elevation."),
+        ("boondock", "Boondocking Budget", "How many days your water, tanks, and batteries last."),
+        ("tanks", "Propane & Water Duration", "How long propane and fresh water last."),
+        ("fridge", "Fridge & Propane Runtime", "Daily propane use and days remaining."),
+        ("holding", "Holding Tank Planner", "When to dump, based on your habits."),
+    ]),
+    ("Trip planning", [
+        ("trip", "Trip & Fuel Cost", "Fuel, campsite, and total trip cost."),
+        ("travelday", "Travel-Day & Campground Planner", "Driving hours, stops, arrival time, and set-up checklists."),
+    ]),
+    ("Checklists", [
+        ("buying", "Buying & Inspection Checklist", "What to check before you buy a new or used RV."),
+        ("maintenance", "Maintenance Checklists", "Pre-trip, spring, winterizing, and annual."),
+        ("packing", "Packing Checklist", "Kitchen, hookups, tools, documents, pets, and kids."),
+        ("safety", "Safety & Emergency", "First-aid, roadside, campsite safety, and emergency plan."),
+    ]),
 ]
 
 NAV_CSS = r"""
@@ -2039,6 +2078,7 @@ NAV_CSS = r"""
 .rvnav a:hover{background:#1c2029;color:#fff}
 .rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
 @media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
 """
 
 
@@ -2067,9 +2107,30 @@ PICKS = {
     "lifepo4": ("12V LiFePO4 RV battery", "Compare capacities against your daily amp-hours.", None, "12V 100Ah LiFePO4 battery RV"),
     "propane": ("Propane tank level gauge", "Know how much propane is left before the trip.", None, "propane tank gauge 20 lb"),
     "antifreeze": ("RV antifreeze (propylene glycol)", "For winterizing water lines.", None, "RV antifreeze propylene glycol winterizing"),
+    "gen": ("Portable inverter generator", "Size it with the Generator Sizing tool.", None, "inverter generator 3000 watt RV ready"),
+    "multimeter": ("Digital multimeter", "Voltage, continuity, and DC amps for troubleshooting.", None, "digital multimeter"),
+    "firstaid": ("First-aid kit", "A good base kit; build on it with our checklist.", None, "first aid kit 200 piece"),
+    "codetector": ("RV propane and carbon monoxide detector (12V)", "Replace by the date printed on the unit.", None, "RV propane carbon monoxide detector 12V"),
+    "extinguisher": ("ABC fire extinguisher for RV", "Mount near the exit; check gauge and date.", None, "ABC fire extinguisher RV"),
+    "roadside": ("Roadside emergency kit", "Triangles, jumper cables, and basic tools.", None, "roadside emergency kit"),
+    "waterbladder": ("Portable RV water tank", "Extends fresh water for boondocking.", None, "RV portable water tank fresh water"),
+    "tanktreat": ("RV holding tank treatment", "Enzyme-based odor control.", None, "RV holding tank treatment"),
+    "wdh": ("Weight distribution hitch with sway control", "Match to your trailer weight and tongue weight range.", None, "weight distribution hitch with sway control"),
+    "brake": ("Trailer brake controller", "Proportional controllers brake more smoothly.", None, "trailer brake controller proportional"),
+    "sealant": ("Self-leveling lap sealant for RV roofs", "Check compatibility with your roof material.", None, "RV self leveling lap sealant"),
 }
 
 PAGE_PICKS = {
+    "buying": ["multimeter", "codetector", "extinguisher", "gauge"],
+    "boondock": ["lifepo4", "mppt", "waterbladder", "gen"],
+    "generator": ["gen", "surge30", "surge50"],
+    "fridge": ["propane", "codetector"],
+    "holding": ["sewer", "tanktreat"],
+    "towcap": ["scale", "wdh", "brake"],
+    "packing": ["regulator", "blocks", "chocks", "firstaid"],
+    "safety": ["firstaid", "extinguisher", "codetector", "roadside"],
+    "travelday": ["gauge", "tpms", "chocks", "blocks"],
+    "troubleshooting": ["multimeter", "sealant"],
     "landing": ["regulator", "surge30", "surge50", "blocks", "chocks", "gauge", "sewer", "scale"],
     "calculator": ["scale", "gauge", "tpms"],
     "tires": ["gauge", "tpms", "chocks"],
@@ -2145,22 +2206,39 @@ def footer_disclosure_html() -> str:
 
 
 def nav_html(prefix: str, current: str) -> str:
+    group = "" if current == "" else NAV_GROUP.get(current, "tools/")
     items = []
     for label, path in SITE_PAGES:
         href = (prefix + path) if (prefix + path) else "./"
-        if path == "" and prefix == "":
-            href = "./"
-        cur = ' aria-current="page"' if path == current else ""
+        cur = ' aria-current="page"' if path == group else ""
         items.append(f'<li><a href="{href}"{cur}>{label.replace("&", "&amp;")}</a></li>')
     return '<nav class="rvnav" aria-label="RV toolkit"><ul>' + "".join(items) + "</ul></nav>"
 
 
+def seo_meta(slug: str, title: str, desc: str, with_description: bool = True) -> str:
+    url = html_escape(SITE_URL + slug, quote=True)
+    t, d = html_escape(title, quote=True), html_escape(desc, quote=True)
+    tags = [f'<link rel="canonical" href="{url}" />', '<meta name="theme-color" content="#0f1115" />',
+            '<meta property="og:type" content="website" />', '<meta property="og:site_name" content="RV Toolkit" />',
+            f'<meta property="og:title" content="{t}" />', f'<meta property="og:url" content="{url}" />',
+            '<meta name="twitter:card" content="summary" />']
+    if desc:
+        if with_description:
+            tags.insert(0, f'<meta name="description" content="{d}" />')
+        tags.append(f'<meta property="og:description" content="{d}" />')
+    return "\n".join(tags)
+
+
 def inject_nav(html: str, prefix: str, current: str, page_key: str = "") -> str:
-    """Add the shared nav, Amazon picks, and footer disclosure to an existing generated page."""
+    """Add the shared nav, Amazon picks, SEO tags, and footer disclosure to an existing generated page."""
     if "</head>" not in html or "<body>" not in html or "<footer>" not in html:
         raise ValueError("page is missing <head>, <body>, or <footer>")
     html = tag_placeholder_links(html)
-    html = html.replace("</head>", "<style>" + NAV_CSS + AMZ_CSS + "</style>\n</head>", 1)
+    tm = re.search(r"<title>(.*?)</title>", html, re.S)
+    dm = re.search(r'<meta name="description" content="([^"]*)"', html)
+    seo = seo_meta(current, html_escape_unescape(tm.group(1)) if tm else "RV Toolkit",
+                   html_escape_unescape(dm.group(1)) if dm else "", with_description=False)
+    html = html.replace("</head>", seo + "\n<style>" + NAV_CSS + AMZ_CSS + "</style>\n</head>", 1)
     html = html.replace("<footer>", picks_html(page_key) + "\n<footer>", 1)
     html = html.replace("</footer>", footer_disclosure_html() + "</footer>", 1)
     return html.replace("<body>", "<body>\n" + nav_html(prefix, current), 1)
@@ -2213,6 +2291,7 @@ td input,td select{padding:.3rem .4rem}
 .disclaimer{border-left:4px solid var(--warn)}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
 a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
 @media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
 """
 
@@ -2223,6 +2302,7 @@ PAGE_TMPL = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>%%TITLE%%</title>
 <meta name="description" content="%%DESC%%" />
+%%SEO%%
 <style>%%CSS%%</style>
 </head>
 <body>
@@ -2252,11 +2332,12 @@ function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.
 """
 
 
-def render_page(slug: str, title: str, desc: str, h1: str, lead: str, body: str, js: str) -> str:
+def render_page(slug: str, title: str, desc: str, h1: str, lead: str, body: str, js: str, extra_css: str = "") -> str:
     html = PAGE_TMPL
     for key, val in (
-        ("%%TITLE%%", title), ("%%DESC%%", desc), ("%%H1%%", h1), ("%%LEAD%%", lead),
-        ("%%CSS%%", PAGE_CSS + NAV_CSS + AMZ_CSS), ("%%NAV%%", nav_html("../", slug)), ("%%HOME%%", "../"),
+        ("%%TITLE%%", title), ("%%DESC%%", html_escape(desc, quote=True)), ("%%H1%%", h1), ("%%LEAD%%", lead),
+        ("%%SEO%%", seo_meta(slug, title, desc, with_description=False)),
+        ("%%CSS%%", PAGE_CSS + extra_css + NAV_CSS + AMZ_CSS), ("%%NAV%%", nav_html("../", slug)), ("%%HOME%%", "../"),
         ("%%PICKS%%", picks_html(slug.rstrip("/"))), ("%%DISCLOSURE%%", AMAZON_DISCLOSURE), ("%%GENERAL%%", GENERAL_DISCLOSURE),
     ):
         html = html.replace(key, val)
@@ -2960,14 +3041,108 @@ EXTRA_PAGES = {
 }
 
 
+def build_tools_body() -> str:
+    names = dict(TOOL_PAGE_NAMES)
+    out = []
+    for group, tools in TOOL_GROUPS:
+        cards = "".join(
+            f'<a class="card toolcard" href="../{slug}/"><strong>{html_escape(name)}</strong><span>{html_escape(blurb)}</span></a>'
+            for slug, name, blurb in tools
+        )
+        out.append(f'<h2 style="margin-top:1.5rem">{html_escape(group)}</h2><div class="dir">{cards}</div>')
+    return "\n".join(out)
+
+
+TOOL_PAGE_NAMES = [(s, n) for _g, ts in TOOL_GROUPS for s, n, _b in ts]
+
+HUB_CSS = r"""
+.toolcard{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:var(--text)}
+.toolcard:hover{border-color:var(--accent)}
+.toolcard span{color:var(--muted);font-size:.88rem}
+.gearitem{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.gearitem span{color:var(--muted);font-size:.84rem;flex:1}
+.gearitem a{align-self:flex-start;background:var(--accent);color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.gearsec h2{margin-top:1.5rem}
+"""
+
+
+def build_gear_body() -> str:
+    chips = '<button type="button" class="chip active" data-cat="">All</button>' + "".join(
+        f'<button type="button" class="chip" data-cat="{cid}">{html_escape(title)}</button>'
+        for cid, title, _i, _items in rv_content_gear.CATEGORIES
+    )
+    secs = []
+    for cid, title, intro, items in rv_content_gear.CATEGORIES:
+        cards = []
+        for ititle, note, asin, query in items:
+            label = "View on Amazon" if asin else "Search on Amazon"
+            cards.append(
+                f'<div class="gearitem" data-t="{html_escape((ititle + " " + note).lower(), quote=True)}">'
+                f"<strong>{html_escape(ititle)}</strong><span>{html_escape(note)}</span>"
+                f'<a href="{html_escape(amazon_url(asin, query), quote=True)}" target="_blank" '
+                f'rel="sponsored nofollow noopener">{label}</a></div>'
+            )
+        secs.append(
+            f'<section class="gearsec" data-cat="{cid}" id="{cid}"><h2>{html_escape(title)}</h2>'
+            f'<p class="note" style="margin-top:0">{html_escape(intro)}</p><div class="dir">{"".join(cards)}</div></section>'
+        )
+    total = sum(len(c[3]) for c in rv_content_gear.CATEGORIES)
+    return (
+        f'<section class="card disclaimer"><p><strong>Affiliate links.</strong> {AMAZON_DISCLOSURE} {GENERAL_DISCLOSURE} '
+        "Products with a <em>View on Amazon</em> button link to a specific listing we checked; <em>Search on Amazon</em> opens a search "
+        "for that type of product so you can compare current options. We show no prices or ratings; check price, reviews, and fitment "
+        f"on Amazon before buying. {total} picks across {len(rv_content_gear.CATEGORIES)} categories.</p></section>"
+        '<div class="card"><label for="gq">Search products</label><input id="gq" type="search" placeholder="e.g. regulator, solar, chocks">'
+        f'<div class="chips" id="gchips">{chips}</div></div>'
+        + "".join(secs) + '<p class="note" id="gnone" style="display:none">No matching products.</p>'
+    )
+
+
+GEAR_JS = r"""
+let cat = "";
+function apply() {
+  const s = $("gq").value.trim().toLowerCase(); let shown = 0;
+  document.querySelectorAll(".gearsec").forEach((sec) => {
+    let n = 0;
+    sec.querySelectorAll(".gearitem").forEach((it) => {
+      const ok = (!cat || sec.dataset.cat === cat) && it.dataset.t.includes(s);
+      it.style.display = ok ? "" : "none"; if (ok) n++;
+    });
+    sec.style.display = n ? "" : "none"; shown += n;
+  });
+  $("gnone").style.display = shown ? "none" : "";
+}
+$("gq").addEventListener("input", apply);
+document.querySelectorAll("#gchips .chip").forEach((c) => c.addEventListener("click", () => {
+  cat = c.dataset.cat;
+  document.querySelectorAll("#gchips .chip").forEach((x) => x.classList.toggle("active", x === c));
+  apply();
+}));
+"""
+
+# slug -> (title, desc, h1, lead, body, js, extra_css)
+EXTRA_PAGES.update({
+    "tools": ("RV Tools & Calculators: Towing, Power, Propane, Tanks & Checklists - RV Toolkit",
+              "All RV Toolkit calculators and checklists in one place: payload, towing, tires, electrical, solar, generators, propane, tanks, trip planning and more.",
+              "RV Tools &amp; Calculators", "Free calculators and checklists for towing, power, water, propane, trip planning, and buying. Everything runs in your browser.",
+              build_tools_body(), "", HUB_CSS),
+    "gear": ("RV Gear Picks by Category: Power, Water, Towing, Leveling & More - RV Toolkit",
+             "Browse RV gear by category: power, solar, water, sewer, leveling, towing, tires, kitchen, safety, camp furniture, tech, winterizing, and propane.",
+             "RV Gear Picks", "Browse gear by category. Use the tools to size what you need, then compare current options on Amazon.",
+             build_gear_body(), GEAR_JS, HUB_CSS),
+})
+for _slug, _p in {**rv_content_tools.PAGES, **rv_content_guides.PAGES}.items():
+    EXTRA_PAGES[_slug] = (_p["title"], _p["desc"], _p["h1"], _p["lead"], _p["body"], _p["js"], _p.get("extra_css", ""))
+
+
 def build_extra_pages() -> Dict[str, str]:
     pages: Dict[str, str] = {}
-    for slug, (title, desc, h1, lead, body, js) in EXTRA_PAGES.items():
+    for slug, (title, desc, h1, lead, body, js, *rest) in EXTRA_PAGES.items():
         if slug == "maintenance":
             js = build_maintenance_js()
         elif slug == "manuals":
             js = build_manuals_js()
-        pages[f"{slug}/index.html"] = render_page(slug + "/", title, desc, h1, lead, body, js)
+        pages[f"{slug}/index.html"] = render_page(slug + "/", title, desc, h1, lead, body, js, rest[0] if rest else "")
     return pages
 
 
@@ -3005,6 +3180,13 @@ def assemble_site(build_dir: Path, site_dir: Path) -> None:
         (site_dir / slug).mkdir()
         shutil.copy2(build_dir / slug / "index.html", site_dir / slug / "index.html")
     (site_dir / ".nojekyll").write_text("", encoding="utf-8")
+    today = date.today().isoformat()
+    urls = [SITE_URL] + [f"{SITE_URL}{slug}/" for slug in ["calculator", *EXTRA_PAGES]]
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sitemap += [f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls]
+    sitemap.append("</urlset>")
+    (site_dir / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+    (site_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
 
 
 def main() -> None:
