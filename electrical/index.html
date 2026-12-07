@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>30/50 Amp RV Electrical Load Calculator - RV Toolkit</title>
+<meta name="description" content="Estimate RV shore power load on 30A or 50A service and see breaker headroom." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/" aria-current="page">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>30A / 50A Electrical Load</h1>
+<p class="lead">Add up what is running to see whether you are within your campground service and breaker limits.</p>
+
+<section class="card">
+<h2>30A / 50A shore power load</h2>
+<div class="grid">
+<div><label for="svc">Service</label><select id="svc"><option value="30">30 amp (120 V, 3,600 W)</option><option value="50">50 amp (2 &times; 120 V legs, up to 12,000 W)</option></select></div>
+</div>
+<table style="margin-top:1rem">
+<thead><tr><th>Appliance</th><th>Watts</th><th>Qty running</th><th class="legcol">Leg</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="results">
+<div class="stat"><div class="k">Total load</div><div class="v" id="totW">-</div></div>
+<div class="stat"><div class="k" id="l1k">Amps</div><div class="v" id="l1">-</div></div>
+<div class="stat"><div class="k" id="l2k">Limit (80% continuous)</div><div class="v" id="l2">-</div></div>
+</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="msg" id="msg"></div>
+<p class="note">Watts are typical placeholders &mdash; edit to match your nameplates. Amps = watts &divide; 120. Staying under ~80% of the breaker rating is the common continuous-load guideline. A 30A service has a single 120 V leg; a 50A service has two, and loads should be balanced between them. Starting surge of A/C compressors is not modeled.</p>
+</section>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+const APPLIANCES = [
+  ["Air conditioner #1 (13.5k BTU)", 1500, 0, 1], ["Air conditioner #2", 1500, 0, 2],
+  ["Microwave", 1200, 0, 1], ["Electric water heater element", 1440, 0, 2],
+  ["Space heater", 1500, 0, 2], ["Residential refrigerator", 300, 0, 1],
+  ["Converter / battery charger", 600, 1, 1], ["Coffee maker", 900, 0, 1],
+  ["Electric kettle", 1500, 0, 2], ["Hair dryer", 1500, 0, 1],
+  ["Clothes dryer (120 V)", 1800, 0, 2], ["Induction cooktop", 1800, 0, 2],
+  ["TV / electronics", 150, 1, 1], ["Lights & misc.", 200, 1, 1],
+];
+const tbody = $("rows");
+APPLIANCES.forEach((a, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="w' + i + '" value="' + a[1] + '"></td>' +
+    '<td><input type="number" min="0" id="q' + i + '" value="' + a[2] + '"></td>' +
+    '<td class="legcol"><select id="g' + i + '"><option value="1">L1</option><option value="2">L2</option></select></td>';
+  tr.firstChild.textContent = a[0];
+  tbody.appendChild(tr);
+  tr.querySelector("#g" + i).value = String(a[3]);
+});
+function calc() {
+  const svc = parseInt($("svc").value, 10);
+  const legs = svc === 50 ? 2 : 1;
+  document.querySelectorAll(".legcol").forEach((e) => { e.style.display = legs === 2 ? "" : "none"; });
+  const leg = [0, 0, 0];
+  APPLIANCES.forEach((a, i) => {
+    const w = num("w" + i) * num("q" + i);
+    leg[legs === 2 ? parseInt($("g" + i).value, 10) : 1] += w;
+  });
+  const total = leg[1] + leg[2];
+  const limitA = svc * 0.8;
+  $("totW").textContent = fmt(total) + " W";
+  let worst;
+  if (legs === 2) {
+    $("l1k").textContent = "L1 / L2 amps";
+    $("l1").textContent = fmt(leg[1] / 120, 1) + " / " + fmt(leg[2] / 120, 1) + " A";
+    worst = Math.max(leg[1], leg[2]) / 120;
+  } else {
+    $("l1k").textContent = "Amps";
+    $("l1").textContent = fmt(leg[1] / 120, 1) + " A";
+    worst = leg[1] / 120;
+  }
+  $("l2").textContent = fmt(limitA, 0) + " A of " + svc + " A";
+  const pct = worst / svc * 100;
+  $("bar").style.width = Math.min(pct, 100) + "%";
+  $("bar").style.background = worst > svc ? "var(--bad)" : worst > limitA ? "var(--warn)" : "var(--ok)";
+  if (worst > svc) setMsg("msg", "bad", "Over the breaker rating on at least one leg (" + fmt(worst, 1) + " A). Turn something off.");
+  else if (worst > limitA) setMsg("msg", "warn", "Above 80% (" + fmt(worst, 1) + " A of " + svc + " A). Expect nuisance trips; reduce load or balance legs.");
+  else setMsg("msg", "ok", "OK: " + fmt(worst, 1) + " A on the busiest leg, " + fmt(limitA - worst, 1) + " A of headroom to 80%.");
+}
+document.addEventListener("input", calc);
+calc();
+
+</script>
+</body>
+</html>

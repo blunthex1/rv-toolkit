@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Maintenance Checklists - Pre-Trip, Seasonal, Winterizing - RV Toolkit</title>
+<meta name="description" content="Printable RV pre-trip, spring, winterizing, and annual maintenance checklists saved in your browser." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/" aria-current="page">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Maintenance Checklists</h1>
+<p class="lead">Pre-trip, spring de-winterizing, fall winterizing, and annual checklists. Check items off &mdash; progress stays in your browser.</p>
+
+<div class="row" style="margin-bottom:1rem">
+<button type="button" onclick="window.print()">Print checklists</button>
+<span class="note" style="margin:0">Progress is saved in this browser only (localStorage). Nothing is sent anywhere.</span>
+</div>
+<div id="lists"></div>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+const LISTS = [["pretrip", "Pre-trip (departure day)", ["Hitch coupled, latched, pinned; safety chains crossed; breakaway cable attached", "Trailer lights and brake lights checked (turn, brake, running, hazards)", "Brake controller gain set; test trailer brakes", "Tire pressures set cold; lug nuts torqued to spec; check tire condition", "Propane off while traveling (unless your fridge instructions say otherwise); tanks secured", "Fresh, gray, and black tanks as planned; drain valves closed and capped", "Awning in and secured; slides in; steps up; stabilizers/jacks fully retracted", "Roof vents/skylights closed; antenna lowered", "Cabinets, fridge, and loose items secured; TV and doors latched", "Shore power cord, water hose, and sewer hose stowed", "Mirrors adjusted; weight distribution/sway control set", "Walk-around: check for leaks, low hanging items, and wheel chocks removed"]], ["spring", "Spring de-winterize", ["Inspect roof, sealants, and seams for cracks or gaps", "Check for rodent/pest damage; remove screens or blocks", "Reinstall or reconnect batteries; charge fully", "Bypass off: restore water heater to normal; reinstall filters", "Flush antifreeze from water lines; sanitize fresh tank and lines", "Check water heater, pump, and faucets for leaks", "Test propane system for leaks; test LP, smoke, and CO detectors", "Test furnace, A/C, fridge, stove, and all electrical outlets (GFCI)", "Inspect tires, brakes, and wheel bearings", "Lubricate slides, jacks, hinges, and locks per manufacturer"]], ["winter", "Winterize (fall)", ["Drain fresh, gray, and black tanks; flush black tank", "Drain water heater (when cool and depressurized) and open low-point drains", "Bypass water heater, then blow out lines with a regulated low-pressure air source (stay within your RV's PSI limit)", "Add RV (propylene glycol) antifreeze to traps and drains; run through fixtures if using the pump method", "Remove or drain inline filters; consult appliance manuals for ice-maker/washer steps", "Disconnect batteries or put on a maintainer; store at full charge", "Remove food; prop open fridge/freezer; use moisture absorbers", "Clean and treat roof/awning; cover only with breathable material", "Inflate tires to proper pressure; use blocks/covers to protect from sun", "Seal openings against rodents (vents, wiring, plumbing penetrations)", "Fill and stabilize fuel (motorhome/generator); change generator oil if due", "Close propane valves; remove tanks or store properly"]], ["annual", "Annual / periodic", ["Repack or service wheel bearings and inspect brakes (per manufacturer interval)", "Inspect water heater anode rod (if equipped) and flush tank", "Inspect roof and reseal as needed (use sealant compatible with your roof)", "Check fire extinguisher charge and expiration; replace detectors per date", "Inspect LP hoses/regulator and test for leaks with soapy water or manometer", "Check trailer frame, tongue, and hitch hardware for cracks or wear", "Grease hitch ball/coupler, jacks, and slide mechanisms per manual", "Check tire date codes and replace aged tires", "Clean A/C filters and condenser; inspect furnace vent and exhaust", "Test generator under load; change oil and filters per hours", "Inspect awning fabric and arms; lubricate per manual", "Check batteries: terminals, water (flooded), and charge state"]]];
+
+const root = $("lists");
+LISTS.forEach(([id, title, items]) => {
+  const card = document.createElement("section"); card.className = "card";
+  const h = document.createElement("h2"); h.textContent = title; card.appendChild(h);
+  const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("div"); bar.appendChild(fill);
+  const prog = document.createElement("p"); prog.className = "note";
+  const ul = document.createElement("ul"); ul.className = "checklist";
+  const boxes = [];
+  const key = (i) => "rvtoolkit.maint." + id + "." + i;
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    fill.style.width = (done / boxes.length * 100) + "%";
+    prog.textContent = done + " of " + boxes.length + " done";
+  };
+  items.forEach((text, i) => {
+    const li = document.createElement("li"); const lab = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    try { cb.checked = localStorage.getItem(key(i)) === "1"; } catch (e) {}
+    cb.addEventListener("change", () => { try { localStorage.setItem(key(i), cb.checked ? "1" : "0"); } catch (e) {} update(); });
+    const span = document.createElement("span"); span.textContent = text;
+    lab.append(cb, span); li.appendChild(lab); ul.appendChild(li); boxes.push(cb);
+  });
+  const reset = document.createElement("button"); reset.type = "button"; reset.className = "secondary"; reset.textContent = "Reset this list";
+  reset.addEventListener("click", () => { boxes.forEach((b, i) => { b.checked = false; try { localStorage.removeItem(key(i)); } catch (e) {} }); update(); });
+  card.append(bar, prog, ul, reset); root.appendChild(card); update();
+});
+
+</script>
+</body>
+</html>

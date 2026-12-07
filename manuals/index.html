@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Owner's Manuals Directory - Links to Official Manufacturer Pages - RV Toolkit</title>
+<meta name="description" content="Searchable directory of links to official RV, appliance, and component manufacturer support pages, with a manual search builder." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/" aria-current="page">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Owner's Manuals</h1>
+<p class="lead">Find official owner's manuals for RVs, trailers, and major components. Links go to the manufacturers' own sites.</p>
+
+<section class="card disclaimer">
+<strong>Links only &mdash; no manuals are hosted here.</strong>
+Owner's manuals are copyrighted by their manufacturers. This page links to each manufacturer's public website and builds search URLs; it does not copy, store, or redistribute any manual.
+Pages move and models change: confirm the exact model and model year, and use the manufacturer's current document. This site is not affiliated with any brand listed.
+Link status was checked automatically on <span id="checked"></span>. <span class="badge v">Link checked</span> responded normally; <span class="badge u">Unverified</span> could not be confirmed automatically (the site blocked or did not answer a bot request) &mdash; it is likely fine, but verify.
+</section>
+
+<section class="card">
+<h2>Search for a manual</h2>
+<div class="grid">
+<div><label for="q-brand">Brand / component</label><input id="q-brand" type="text" placeholder="e.g. Dometic Penguin" autocomplete="off"></div>
+<div><label for="q-model">Model / model year</label><input id="q-model" type="text" placeholder="e.g. 2019 Imagine 2400BH" autocomplete="off"></div>
+<div><label for="q-site">Limit search to site</label><select id="q-site"><option value="">Any site</option></select></div>
+<div><label for="q-doc">Document type</label><select id="q-doc">
+<option value="owner's manual">Owner's manual</option><option value="installation manual">Installation manual</option>
+<option value="wiring diagram">Wiring diagram</option><option value="parts list">Parts list</option><option value="">Any</option></select></div>
+</div>
+<div class="row" style="margin:.7rem 0">
+<label style="display:flex;gap:.4rem;align-items:center;margin:0"><input id="q-pdf" type="checkbox"> PDFs only (filetype:pdf)</label>
+</div>
+<div class="msg" id="q-text"></div>
+<div class="row" style="margin-top:.7rem">
+<a class="btn" id="go-google" target="_blank" rel="noopener noreferrer">Search Google</a>
+<a class="btn secondary" id="go-bing" target="_blank" rel="noopener noreferrer">Bing</a>
+<a class="btn secondary" id="go-ddg" target="_blank" rel="noopener noreferrer">DuckDuckGo</a>
+</div>
+<p class="note">Tip: model numbers and year are usually on the data plate/sticker on the unit (RV exterior near the entry door, inside a cabinet, or on the appliance itself).</p>
+</section>
+
+<section>
+<h2>Manufacturer directory</h2>
+<input id="filter" type="search" placeholder="Filter by brand or category..." aria-label="Filter directory" autocomplete="off">
+<div class="chips" id="chips" role="group" aria-label="Category"></div>
+<div class="dir" id="dir"></div>
+<p class="note" id="empty" hidden>No matches. Use the search box above to build a manual search instead.</p>
+</section>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+const DIR = [{"c": "RV & Trailers", "n": "Airstream", "u": "https://www.airstream.com/owners/", "d": "airstream.com", "v": true}, {"c": "RV & Trailers", "n": "Jayco", "u": "https://www.jayco.com/owners/", "d": "jayco.com", "v": true}, {"c": "RV & Trailers", "n": "Keystone RV", "u": "https://www.keystonerv.com/", "d": "keystonerv.com", "v": true}, {"c": "RV & Trailers", "n": "Forest River", "u": "https://forestriverinc.com/owners", "d": "forestriverinc.com", "v": false}, {"c": "RV & Trailers", "n": "Grand Design", "u": "https://www.granddesignrv.com/owners", "d": "granddesignrv.com", "v": true}, {"c": "RV & Trailers", "n": "Winnebago", "u": "https://www.winnebago.com/owners", "d": "winnebago.com", "v": true}, {"c": "RV & Trailers", "n": "Thor Motor Coach", "u": "https://www.thormotorcoach.com/owners", "d": "thormotorcoach.com", "v": true}, {"c": "RV & Trailers", "n": "Heartland", "u": "https://www.heartlandrvs.com/", "d": "heartlandrvs.com", "v": true}, {"c": "RV & Trailers", "n": "Coachmen", "u": "https://www.coachmenrv.com/owners", "d": "coachmenrv.com", "v": false}, {"c": "RV & Trailers", "n": "Newmar", "u": "https://www.newmarcorp.com/owners", "d": "newmarcorp.com", "v": true}, {"c": "RV & Trailers", "n": "Tiffin Motorhomes", "u": "https://www.tiffinmotorhomes.com/", "d": "tiffinmotorhomes.com", "v": true}, {"c": "RV & Trailers", "n": "Lance Camper", "u": "https://www.lancecamper.com/owners", "d": "lancecamper.com", "v": true}, {"c": "RV & Trailers", "n": "Alliance RV", "u": "https://www.alliancerv.com/", "d": "alliancerv.com", "v": false}, {"c": "RV & Trailers", "n": "Cruiser RV", "u": "https://www.cruiserrv.com/owners", "d": "cruiserrv.com", "v": true}, {"c": "RV & Trailers", "n": "Entegra Coach", "u": "https://www.entegracoach.com/", "d": "entegracoach.com", "v": true}, {"c": "RV & Trailers", "n": "Fleetwood RV", "u": "https://www.fleetwoodrv.com/owners", "d": "fleetwoodrv.com", "v": true}, {"c": "RV & Trailers", "n": "Palomino", "u": "https://www.palominorv.com/owners", "d": "palominorv.com", "v": false}, {"c": "Appliances & HVAC", "n": "Dometic (incl. Atwood water heaters)", "u": "https://www.dometic.com/en-us/us/service-support", "d": "dometic.com", "v": true}, {"c": "Appliances & HVAC", "n": "Suburban", "u": "https://www.suburbanrv.com/", "d": "suburbanrv.com", "v": true}, {"c": "Appliances & HVAC", "n": "Furrion", "u": "https://www.furrion.com/", "d": "furrion.com", "v": true}, {"c": "Appliances & HVAC", "n": "Norcold (Thetford)", "u": "https://www.norcold.com/", "d": "thetford.com", "v": true}, {"c": "Appliances & HVAC", "n": "Truma", "u": "https://www.truma.com/us/en", "d": "truma.com", "v": false}, {"c": "Appliances & HVAC", "n": "Airxcel / Coleman-Mach", "u": "https://www.airxcel.com/", "d": "airxcel.com", "v": true}, {"c": "Appliances & HVAC", "n": "MaxxAir / Fantastic Fan", "u": "https://www.maxxair.com/", "d": "maxxair.com", "v": true}, {"c": "Water & Plumbing", "n": "Thetford", "u": "https://www.thetford.com/", "d": "thetford.com", "v": true}, {"c": "Water & Plumbing", "n": "Camco", "u": "https://www.camco.net/", "d": "camco.net", "v": true}, {"c": "Water & Plumbing", "n": "Shurflo (Pentair)", "u": "https://www.pentair.com/en-us/flow/commercial-products/water-supply-pumps/rv-water-delivery-pumps.html", "d": "pentair.com", "v": true}, {"c": "Chassis, Slides & Leveling", "n": "Lippert (LCI)", "u": "https://www.lippert.com/", "d": "lippert.com", "v": true}, {"c": "Chassis, Slides & Leveling", "n": "Freightliner Custom Chassis", "u": "https://www.freightlinerchassis.com/", "d": "freightlinerchassis.com", "v": true}, {"c": "Chassis, Slides & Leveling", "n": "Spartan RV Chassis", "u": "https://spartaner.com/", "d": "spartaner.com", "v": true}, {"c": "Chassis, Slides & Leveling", "n": "Ford (owner manuals)", "u": "https://www.ford.com/support/owner-manuals/", "d": "ford.com", "v": false}, {"c": "Chassis, Slides & Leveling", "n": "Ram / Mopar (owner manuals)", "u": "https://www.mopar.com/en-us/my-vehicle/owners-manual.html", "d": "mopar.com", "v": false}, {"c": "Chassis, Slides & Leveling", "n": "Chevrolet (manuals & guides)", "u": "https://www.chevrolet.com/support/vehicle/manuals-guides", "d": "chevrolet.com", "v": true}, {"c": "Electrical, Solar & Generators", "n": "Progressive Industries", "u": "https://www.progressiveindustries.com/", "d": "progressiveindustries.com", "v": false}, {"c": "Electrical, Solar & Generators", "n": "Victron Energy", "u": "https://www.victronenergy.com/support-and-downloads/manuals", "d": "victronenergy.com", "v": true}, {"c": "Electrical, Solar & Generators", "n": "Renogy", "u": "https://www.renogy.com/", "d": "renogy.com", "v": true}, {"c": "Electrical, Solar & Generators", "n": "Go Power!", "u": "https://gpelectric.com/", "d": "gpelectric.com", "v": false}, {"c": "Electrical, Solar & Generators", "n": "Honda Generators", "u": "https://powerequipment.honda.com/generators", "d": "powerequipment.honda.com", "v": false}, {"c": "Electrical, Solar & Generators", "n": "Cummins Onan", "u": "https://www.cummins.com/generators", "d": "cummins.com", "v": false}, {"c": "Electrical, Solar & Generators", "n": "Generac", "u": "https://www.generac.com/service-support", "d": "generac.com", "v": true}, {"c": "Electrical, Solar & Generators", "n": "Champion Power Equipment", "u": "https://www.championpowerequipment.com/", "d": "championpowerequipment.com", "v": true}, {"c": "Hitches & Towing", "n": "Equalizer Hitch", "u": "https://www.equalizerhitch.com/", "d": "equalizerhitch.com", "v": true}, {"c": "Hitches & Towing", "n": "Blue Ox", "u": "https://www.blueox.com/", "d": "blueox.com", "v": true}, {"c": "Hitches & Towing", "n": "Reese / Draw-Tite", "u": "https://www.reesehitches.com/", "d": "reesehitches.com", "v": false}, {"c": "Hitches & Towing", "n": "CURT", "u": "https://www.curtmfg.com/", "d": "curtmfg.com", "v": true}, {"c": "Tires, TPMS & Antennas", "n": "Goodyear", "u": "https://www.goodyear.com/", "d": "goodyear.com", "v": false}, {"c": "Tires, TPMS & Antennas", "n": "Carlisle Tire", "u": "https://www.carlislects.com/", "d": "carlislects.com", "v": true}, {"c": "Tires, TPMS & Antennas", "n": "TST TPMS", "u": "https://www.tsttpms.com/", "d": "tsttpms.com", "v": true}, {"c": "Tires, TPMS & Antennas", "n": "Winegard", "u": "https://www.winegard.com/", "d": "winegard.com", "v": false}];
+const CHECKED = "2026-12-07";
+
+$("checked").textContent = CHECKED;
+const enc = encodeURIComponent;
+function siteQuery(d, extra) { return "site:" + d + " " + (extra || "(\"owner's manual\" OR \"owners manual\" OR \"installation manual\")"); }
+const engines = {
+  google: (q) => "https://www.google.com/search?q=" + enc(q),
+  bing: (q) => "https://www.bing.com/search?q=" + enc(q),
+  ddg: (q) => "https://duckduckgo.com/?q=" + enc(q),
+};
+
+// search builder
+const siteSel = $("q-site");
+[...new Set(DIR.map((e) => e.d))].sort().forEach((d) => {
+  const o = document.createElement("option"); o.value = d; o.textContent = d; siteSel.appendChild(o);
+});
+function buildQuery() {
+  const parts = [];
+  if (siteSel.value) parts.push("site:" + siteSel.value);
+  const doc = $("q-doc").value; if (doc) parts.push('"' + doc + '"');
+  const brand = $("q-brand").value.trim(), model = $("q-model").value.trim();
+  if (brand) parts.push(brand);
+  if (model) parts.push(model);
+  if ($("q-pdf").checked) parts.push("filetype:pdf");
+  const q = parts.join(" ");
+  $("q-text").textContent = q ? "Query: " + q : "Enter a brand or model to build a search.";
+  $("go-google").href = engines.google(q); $("go-bing").href = engines.bing(q); $("go-ddg").href = engines.ddg(q);
+}
+["q-brand", "q-model", "q-site", "q-doc", "q-pdf"].forEach((i) => { $(i).addEventListener("input", buildQuery); $(i).addEventListener("change", buildQuery); });
+buildQuery();
+
+// directory
+let cat = "All";
+const cats = ["All", ...new Set(DIR.map((e) => e.c))];
+cats.forEach((c) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (c === cat ? " active" : ""); b.textContent = c;
+  b.addEventListener("click", () => { cat = c; [...$("chips").children].forEach((x) => x.classList.toggle("active", x === b)); render(); });
+  $("chips").appendChild(b);
+});
+function link(text, href, cls) {
+  const a = document.createElement("a"); a.textContent = text; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; if (cls) a.className = cls; return a;
+}
+function render() {
+  const f = $("filter").value.trim().toLowerCase();
+  const root = $("dir"); root.replaceChildren();
+  const list = DIR.filter((e) => (cat === "All" || e.c === cat) && (!f || (e.n + " " + e.c + " " + e.d).toLowerCase().includes(f)));
+  list.forEach((e) => {
+    const card = document.createElement("article"); card.className = "card";
+    const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = e.c;
+    const h = document.createElement("h3"); h.style.margin = "0"; h.textContent = e.n;
+    const badge = document.createElement("span"); badge.className = "badge " + (e.v ? "v" : "u"); badge.textContent = e.v ? "Link checked" : "Unverified";
+    const row = document.createElement("div"); row.className = "row";
+    row.append(link("Official site / support", e.u, "btn"), link("Search manuals", engines.google(siteQuery(e.d)), "btn secondary"));
+    card.append(tag, h, badge, row); root.appendChild(card);
+  });
+  $("empty").hidden = list.length > 0;
+}
+$("filter").addEventListener("input", render);
+render();
+
+</script>
+</body>
+</html>

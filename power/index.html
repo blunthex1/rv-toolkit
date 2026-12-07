@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Battery & Solar Sizing Calculator - RV Toolkit</title>
+<meta name="description" content="Size an RV battery bank, solar array, charge controller, and inverter from daily energy use." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/" aria-current="page">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Battery &amp; Solar Sizing</h1>
+<p class="lead">Estimate your daily energy use and the battery bank, panels, controller, and inverter to cover it.</p>
+
+<section class="card">
+<h2>Daily energy use</h2>
+<table>
+<thead><tr><th>Load</th><th>Watts</th><th>Hours / day</th><th>Qty</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</section>
+<section class="card">
+<h2>System assumptions</h2>
+<div class="grid">
+<div><label for="volts">Battery bank voltage</label><select id="volts"><option>12</option><option>24</option><option>48</option></select></div>
+<div><label for="chem">Battery type (usable depth of discharge)</label><select id="chem"><option value="0.8">Lithium (LiFePO4) &ndash; 80%</option><option value="0.5">AGM / lead-acid &ndash; 50%</option></select></div>
+<div><label for="days">Days of autonomy (no sun)</label><input id="days" type="number" min="1" value="2"></div>
+<div><label for="sun">Peak sun hours / day</label><input id="sun" type="number" min="0.5" step="0.5" value="4"></div>
+<div><label for="eff">System efficiency (derate)</label><input id="eff" type="number" min="0.3" max="1" step="0.05" value="0.75"></div>
+<div><label for="acpk">Largest AC load via inverter (W)</label><input id="acpk" type="number" min="0" value="1000"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Daily use</div><div class="v" id="wh">-</div></div>
+<div class="stat"><div class="k">Daily amp-hours</div><div class="v" id="ah">-</div></div>
+<div class="stat"><div class="k">Battery bank (usable-adjusted)</div><div class="v" id="bank">-</div></div>
+<div class="stat"><div class="k">Solar array to recover daily use</div><div class="v" id="solar">-</div></div>
+<div class="stat"><div class="k">MPPT controller (min.)</div><div class="v" id="mppt">-</div></div>
+<div class="stat"><div class="k">Inverter (min.)</div><div class="v" id="inv">-</div></div>
+</div>
+<p class="note">Formulas: battery Ah = daily Wh &divide; volts &divide; DoD &times; days; solar W = daily Wh &divide; (sun hours &times; efficiency); controller amps = array W &divide; battery volts &times; 1.25; inverter = largest AC load &times; 1.25. Use duty-cycle averages for compressor fridges. Size wiring and fusing per component manuals and local code.</p>
+</section>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+const LOADS = [
+  ["LED lighting", 30, 5, 1], ["12 V compressor fridge (avg duty)", 60, 8, 1],
+  ["Water pump", 60, 0.5, 1], ["Furnace blower", 70, 4, 1], ["Roof vent fan", 30, 8, 1],
+  ["Phones / laptop charging", 60, 3, 1], ["TV", 60, 3, 1], ["Microwave (via inverter)", 1000, 0.2, 1],
+  ["CPAP", 40, 8, 0],
+];
+LOADS.forEach((l, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="w' + i + '" value="' + l[1] + '"></td>' +
+    '<td><input type="number" min="0" step="0.1" id="h' + i + '" value="' + l[2] + '"></td>' +
+    '<td><input type="number" min="0" id="q' + i + '" value="' + l[3] + '"></td>';
+  tr.firstChild.textContent = l[0];
+  $("rows").appendChild(tr);
+});
+function calc() {
+  let wh = 0;
+  LOADS.forEach((l, i) => { wh += num("w" + i) * num("h" + i) * num("q" + i); });
+  const v = num("volts"), dod = num("chem"), days = num("days"), sun = num("sun"), eff = num("eff");
+  const ah = v ? wh / v : 0;
+  const arrayW = sun * eff ? wh / (sun * eff) : 0;
+  $("wh").textContent = fmt(wh) + " Wh";
+  $("ah").textContent = fmt(ah, 1) + " Ah @ " + v + " V";
+  $("bank").textContent = fmt(dod ? ah * days / dod : 0) + " Ah";
+  $("solar").textContent = fmt(arrayW) + " W";
+  $("mppt").textContent = fmt(v ? arrayW / v * 1.25 : 0, 0) + " A";
+  $("inv").textContent = fmt(num("acpk") * 1.25) + " W";
+}
+document.addEventListener("input", calc);
+calc();
+
+</script>
+</body>
+</html>
