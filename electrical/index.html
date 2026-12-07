@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>30/50 Amp RV Electrical Load Calculator - RV Toolkit</title>
 <meta name="description" content="Estimate RV shore power load on 30A or 50A service and see breaker headroom." />
+<link rel="canonical" href="https://blunthex1.github.io/rv-toolkit/electrical/" />
+<meta name="theme-color" content="#0f1115" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RV Toolkit" />
+<meta property="og:title" content="30/50 Amp RV Electrical Load Calculator - RV Toolkit" />
+<meta property="og:url" content="https://blunthex1.github.io/rv-toolkit/electrical/" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="Estimate RV shore power load on 30A or 50A service and see breaker headroom." />
 <style>
 :root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -52,6 +60,7 @@ td input,td select{padding:.3rem .4rem}
 .disclaimer{border-left:4px solid var(--warn)}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
 a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
 @media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
 
 .rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
@@ -60,6 +69,7 @@ a{color:#7ab0ff}
 .rvnav a:hover{background:#1c2029;color:#fff}
 .rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
 @media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
 
 .rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
@@ -73,7 +83,7 @@ a{color:#7ab0ff}
 </style>
 </head>
 <body>
-<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/" aria-current="page">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../tools/" aria-current="page">Tools</a></li><li><a href="../gear/">Gear</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
 <main class="wrap">
 <h1>30A / 50A Electrical Load</h1>
 <p class="lead">Add up what is running to see whether you are within your campground service and breaker limits.</p>

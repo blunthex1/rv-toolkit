@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Troubleshooting Guide: Slide-Outs, Leaks, 12V, Water Heater & More - RV Toolkit</title>
+<meta name="description" content="Practical RV troubleshooting by system: slide-outs, leaks, 12V power, water heater, fridge, furnace, A/C, plumbing, and trailer brakes and lights." />
+<link rel="canonical" href="https://blunthex1.github.io/rv-toolkit/troubleshooting/" />
+<meta name="theme-color" content="#0f1115" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RV Toolkit" />
+<meta property="og:title" content="RV Troubleshooting Guide: Slide-Outs, Leaks, 12V, Water Heater &amp; More - RV Toolkit" />
+<meta property="og:url" content="https://blunthex1.github.io/rv-toolkit/troubleshooting/" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="Practical RV troubleshooting by system: slide-outs, leaks, 12V power, water heater, fridge, furnace, A/C, plumbing, and trailer brakes and lights." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+details{border:1px solid var(--border);border-radius:8px;margin:.5rem 0;background:var(--card)}
+summary{cursor:pointer;padding:.6rem .8rem;font-weight:600}
+details ul{padding:.2rem 1.2rem .8rem 2rem;color:var(--muted)}
+details li{margin:.25rem 0}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../tools/">Tools</a></li><li><a href="../gear/">Gear</a></li><li><a href="../troubleshooting/" aria-current="page">Troubleshooting</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>RV Troubleshooting Guide</h1>
+<p class="lead">Common problems by system, with the likely causes and what to check first.</p>
+<section class="card disclaimer"><h2>Read first</h2><p>This is general troubleshooting guidance, not a substitute for your manufacturer's manuals or a qualified technician. If you smell propane, see smoke, or suspect an electrical fault, stop and get help. <a href="../manuals/">Find your manuals</a>.</p></section>
+<div class="chips"><a class="chip" href="#slideouts">Slide-outs</a><a class="chip" href="#leaks">Leaks and water intrusion</a><a class="chip" href="#12v">12-volt and battery</a><a class="chip" href="#waterheater">Water heater</a><a class="chip" href="#fridge">Refrigerator (absorption)</a><a class="chip" href="#furnace">Furnace and heating</a><a class="chip" href="#ac">Air conditioner</a><a class="chip" href="#plumbing">Water pump and plumbing</a><a class="chip" href="#towing">Trailer brakes and lights</a></div>
+<section class="card" id="slideouts"><h2>Slide-outs</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Never reach into or under a moving slide. Keep people and pets clear while operating.</p>
+<details><summary>Slide will not move at all</summary><ul><li>Check the battery or house voltage; low voltage is the most common cause (slide motors need a strong 12V supply).</li><li>Check the fuse or breaker feeding the slide and the control switch.</li><li>Confirm that the park brake/ignition conditions for the slide are met (motorhomes often interlock the slides).</li><li>Listen for the motor: a click with no movement points to a bad solenoid, connection, or motor.</li></ul></details>
+<details><summary>Slide moves unevenly, crooked, or binds</summary><ul><li>Inspect the tracks and rollers for debris, and lubricate with the manufacturer&#x27;s recommended lubricant (not generic grease).</li><li>Make sure the RV is reasonably level; severe twist can bind a slide.</li><li>Look for bent or damaged slide arms and loose bolts.</li><li>If the room moves unevenly on its own, stop and consult a technician. Forcing it can damage the room and seals.</li></ul></details>
+<details><summary>Slide leaks or has a gap when closed</summary><ul><li>Inspect the bulb seals for cracks, flat spots, or debris and clean/condition them with a rubber-safe product.</li><li>Check that the slide is fully retracting; many have adjustable stops.</li><li>Look for roof-level water entry at the slide topper or awning above the slide.</li></ul></details>
+<details><summary>Manual override</summary><ul><li>Consult your manual: many slides have a manual crank or a hex-drive on the motor for emergencies.</li><li>Use a drill only if the manufacturer allows it, and at low speed.</li></ul></details>
+</section>
+<section class="card" id="leaks"><h2>Leaks and water intrusion</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Water intrusion damages floors and walls silently. Treat any stain or soft spot seriously.</p>
+<details><summary>Water stain on the ceiling or around a window</summary><ul><li>Trace upward: check roof sealant at nearby vents, skylights, and edges; check the window seal and drip rails.</li><li>Look for a failed sealant seam, lifted edge, or crack; re-seal with a product compatible with your roof type (EPDM, TPO, fiberglass, aluminum).</li><li>Use a moisture meter if you have one; do not just paint over a stain.</li></ul></details>
+<details><summary>Water on the floor near the water heater, pump, or under sinks</summary><ul><li>Turn off the water pump and city water, then check for drips at fittings, pump connections, and the water heater drain plug/anode.</li><li>Look at the pressure/temperature relief valve; discharge means pressure or temperature is too high.</li><li>Check PEX fittings and clamps; tighten gently or replace the fitting.</li></ul></details>
+<details><summary>Soft floor or spongy spot</summary><ul><li>Probe near the toilet, tub, and door thresholds; mark the area and note its size.</li><li>Do not ignore it: structural floor rot can spread. A shop can open the area, dry, and repair it.</li></ul></details>
+<details><summary>Suspected water in the walls or musty smell</summary><ul><li>Check sealant around windows, doors, and exterior lights; check compartment seals.</li><li>Look under the unit for water tracks and damp insulation.</li><li>Dry the area, fix the source, and monitor with a moisture meter.</li></ul></details>
+</section>
+<section class="card" id="12v"><h2>12-volt and battery</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Disconnect the battery or turn the isolator off before touching wiring, and remove rings and watches.</p>
+<details><summary>Lights dim or the pump slows</summary><ul><li>Measure battery voltage with a multimeter; a healthy 12V battery rests at about 12.6V (flooded/AGM) or 13.2V+ for lithium.</li><li>Clean and tighten the terminals; look for white or green corrosion.</li><li>Check that the converter/charger or solar controller is actually charging (13.2-14.6V while charging).</li></ul></details>
+<details><summary>Nothing works on 12V</summary><ul><li>Check that the battery disconnect switch is on and the main fuse isn&#x27;t blown.</li><li>Check the converter/charger fuses and the fuse panel; replace blown fuses with the same rating only.</li><li>Inspect the connection at the battery and the ground strap to the frame.</li></ul></details>
+<details><summary>Battery will not hold a charge</summary><ul><li>Test the battery under load; old lead-acid batteries often fail after 3-5 years.</li><li>Check for parasitic draws: leave things on only when needed and verify there is no draw with the RV off.</li><li>Make sure the charger profile matches your chemistry (AGM, flooded, lithium).</li></ul></details>
+<details><summary>Slide, jacks, or awning motors act weak</summary><ul><li>Check battery state and connections first; these loads draw a lot of current.</li><li>Look for undersized wiring or a failing relay/solenoid.</li></ul></details>
+</section>
+<section class="card" id="waterheater"><h2>Water heater</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Propane appliances should be serviced by someone qualified if you smell gas: turn off the supply, ventilate, and leave the area.</p>
+<details><summary>No hot water on propane</summary><ul><li>Make sure the propane tank valve is open and the tank has fuel; check the water heater switch is on.</li><li>Listen for the igniter (clicking) and look for a flame; a DSI heater needs steady 12V.</li><li>Check the burner area for spider webs or mud-dauber nests, a classic cause of ignition failure; clear with compressed air.</li></ul></details>
+<details><summary>Water heater works on electric but not propane (or vice versa)</summary><ul><li>Check the electric element switch and breaker; the element needs 120V AC, so confirm the shore power connection.</li><li>Verify that the 12V power is present for propane ignition.</li><li>Consult the manual for a fault code or flash pattern on the control board.</li></ul></details>
+<details><summary>Water is not hot enough or runs out fast</summary><ul><li>Remember that RV tanks are small (6-10 gallons); expect a short supply.</li><li>Make sure the bypass valves are in normal (not winterize) position.</li><li>Check for mineral buildup; flush the tank and check the anode rod (Suburban) if equipped.</li></ul></details>
+<details><summary>Pressure relief valve drips</summary><ul><li>Check the water pressure; use a regulator at 40-55 PSI.</li><li>If the water is overheating, have the thermostat checked; do not plug the relief valve.</li></ul></details>
+</section>
+<section class="card" id="fridge"><h2>Refrigerator (absorption)</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Do not run an absorption fridge badly out of level; it can damage the cooling unit. Never attempt to repair the cooling unit yourself.</p>
+<details><summary>Not cooling on propane</summary><ul><li>Check that the propane tank valve is open and the regulator is working (does the stove light?).</li><li>Check the burner flame and orifice for soot; clean per the manual.</li><li>Make sure the fridge is level, and that the rear vents/roof vent are not blocked.</li></ul></details>
+<details><summary>Cools on propane but not on electric</summary><ul><li>Check the 120V breaker or the heating element and thermal fuse; these often fail.</li><li>Test the GFCI outlet on the circuit.</li></ul></details>
+<details><summary>Warm in hot weather</summary><ul><li>Absorption units lose capacity when ambient temperature is high; shade the vent side and consider vent fans.</li><li>Don&#x27;t overload with warm items; pre-chill before a trip.</li></ul></details>
+<details><summary>Ammonia smell or yellow residue</summary><ul><li>This may indicate a leaking cooling unit. Turn the fridge off, ventilate, and contact a repair shop or the manufacturer. Ammonia fumes are harmful.</li></ul></details>
+</section>
+<section class="card" id="furnace"><h2>Furnace and heating</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Never use a stove, oven, or outdoor heater as a primary heat source indoors. Keep CO and LP alarms working.</p>
+<details><summary>Furnace will not start or blows cold air</summary><ul><li>Check the thermostat, batteries (if it&#x27;s battery-powered), and that propane is on.</li><li>Check 12V voltage; a weak battery often prevents the blower or igniter from working.</li><li>Inspect the intake/exhaust vent for blockage, such as a nest or wasp nest.</li></ul></details>
+<details><summary>Cycles on and off quickly</summary><ul><li>Check for restricted air flow: closed or blocked return and supply ducts.</li><li>Clean the combustion air path and have a technician check the sail switch and limit switch.</li></ul></details>
+<details><summary>Smells like burning when first used</summary><ul><li>A brief dust smell after the off-season is normal. A persistent or gas smell is not; shut it down and have it checked.</li></ul></details>
+</section>
+<section class="card" id="ac"><h2>Air conditioner</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Never open the unit&#x27;s electrical box with power connected.</p>
+<details><summary>A/C will not start</summary><ul><li>Check the campground pedestal and RV breakers, and use a voltage meter: an A/C needs enough voltage (ideally above ~108V).</li><li>Allow 2-3 minutes between cycles: the compressor needs time to equalize pressure.</li><li>On a generator, make sure it supports the A/C starting load (see the Generator Sizing tool).</li></ul></details>
+<details><summary>Runs but does not cool</summary><ul><li>Clean or replace the return air filter and clean the evaporator and condenser coils.</li><li>Make sure the shroud and roof are shaded; units struggle above about 95&deg;F outside.</li><li>A significant temperature drop of ~15-20&deg;F across the unit is normal; much less suggests an issue.</li></ul></details>
+<details><summary>Water drips inside</summary><ul><li>Check the condensate drain and the gasket between the unit and roof.</li><li>Make sure the RV is level so that water exits through the drain.</li></ul></details>
+</section>
+<section class="card" id="plumbing"><h2>Water pump and plumbing</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Always confirm water is turned off and the system is depressurized before opening plumbing.</p>
+<details><summary>Pump runs constantly or cycles</summary><ul><li>Check for a leak anywhere in the system (even a small one will cycle the pump).</li><li>Make sure the fresh tank isn&#x27;t empty and that the pump inlet strainer is clean.</li><li>Check the accumulator tank or the pump&#x27;s pressure switch.</li></ul></details>
+<details><summary>Low water pressure</summary><ul><li>Clean faucet aerators and shower heads; check inline filters.</li><li>Check the hose and regulator; some regulators restrict flow.</li><li>Make sure the water heater bypass is not partially closed.</li></ul></details>
+<details><summary>Water smells or tastes bad</summary><ul><li>Sanitize the fresh tank and lines (typically with diluted household bleach, per your manual) and flush thoroughly.</li><li>Replace filters and check the water heater anode rod, which can cause a sulfur smell.</li></ul></details>
+<details><summary>Slow drains or odors</summary><ul><li>Make sure the P-traps contain water and that the vent stack on the roof isn&#x27;t blocked.</li><li>Use plenty of water to flush the black tank and avoid regular household toilet paper.</li></ul></details>
+</section>
+<section class="card" id="towing"><h2>Trailer brakes and lights</h2>
+<p class="note" style="margin-top:0"><strong>Safety:</strong> Brake problems are a safety issue. If you are unsure, do not tow until it is fixed.</p>
+<details><summary>Trailer lights not working</summary><ul><li>Check the vehicle&#x27;s 7-pin connector for corrosion and test with a trailer light tester.</li><li>Check the ground connection first; a bad ground is the most common cause.</li><li>Check the vehicle&#x27;s tow package fuse and bulbs.</li></ul></details>
+<details><summary>Trailer brakes weak or not working</summary><ul><li>Check the brake controller gain and test it manually at low speed.</li><li>Check the breakaway battery and wiring; check the magnet or hydraulic parts for wear.</li><li>Inspect brakes and bearings; have a mechanic service them annually or per mileage.</li></ul></details>
+<details><summary>Trailer sways</summary><ul><li>Check tongue weight (aim for 10-15%) and tire pressures; reduce the speed.</li><li>Use a weight-distribution hitch with sway control; see the Towing page.</li></ul></details>
+</section>
+<section class="rv-picks"><h2>Gear picks on Amazon</h2><p class="rv-sub">Affiliate links. As an Amazon Associate I earn from qualifying purchases. Check current price, reviews, and fitment on Amazon before buying.</p><ul><li><strong>Digital multimeter</strong><span>Voltage, continuity, and DC amps for troubleshooting.</span><a href="https://www.amazon.com/s?k=digital+multimeter&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>Self-leveling lap sealant for RV roofs</strong><span>Check compatibility with your roof material.</span><a href="https://www.amazon.com/s?k=RV+self+leveling+lap+sealant&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li></ul></section>
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+<p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you. See the <a href="../">home page</a> for details.</p>
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+</script>
+</body>
+</html>

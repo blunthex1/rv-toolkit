@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Buying & Pre-Purchase Inspection Checklist - RV Toolkit</title>
+<meta name="description" content="A thorough checklist for inspecting a new or used RV before you buy: roof, water damage, tires, electrical, propane, appliances, and red flags." />
+<link rel="canonical" href="https://blunthex1.github.io/rv-toolkit/buying/" />
+<meta name="theme-color" content="#0f1115" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RV Toolkit" />
+<meta property="og:title" content="RV Buying &amp; Pre-Purchase Inspection Checklist - RV Toolkit" />
+<meta property="og:url" content="https://blunthex1.github.io/rv-toolkit/buying/" />
+<meta name="twitter:card" content="summary" />
+<meta property="og:description" content="A thorough checklist for inspecting a new or used RV before you buy: roof, water damage, tires, electrical, propane, appliances, and red flags." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media(max-width:640px){.wrap{padding:1.1rem .75rem 3rem}h1{font-size:1.45rem}.card{padding:.9rem}input,select{font-size:16px}table{display:block;overflow-x:auto}.results{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+@media(max-width:640px){.rvnav ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.rvnav a{white-space:nowrap}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../tools/" aria-current="page">Tools</a></li><li><a href="../gear/">Gear</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>RV Buying &amp; Inspection Checklist</h1>
+<p class="lead">Work through each section before you sign. Water damage and frame problems are the expensive ones; this list helps you spot them early.</p>
+
+<div class="row" style="margin-bottom:1rem">
+<button type="button" onclick="window.print()">Print checklists</button>
+<span class="note" style="margin:0">Progress is saved in this browser only (localStorage). Nothing is sent anywhere.</span>
+</div>
+
+<section class="card">
+<h2>Red flags that are worth walking away over</h2>
+<ul style="padding-left:1.2rem">
+<li><strong>Soft floors or walls</strong> near seams, windows, or doors: water damage can mean structural repairs that cost more than the RV is worth.</li>
+<li><strong>Fresh paint, caulk, or new trim in just one area</strong>: ask what was repaired and why.</li>
+<li><strong>A seller who will not allow an inspection</strong> or who cannot produce the title.</li>
+<li><strong>Frame cracks or bent axles</strong> on trailers; these are rarely worth fixing.</li>
+<li><strong>Heavy mildew smell</strong> that air fresheners are trying to cover.</li>
+</ul>
+<p class="note">Used-RV prices vary widely. This list is general guidance, not a substitute for a professional inspection.</p>
+</section>
+<div id="lists"></div>
+
+<section class="rv-picks"><h2>Gear picks on Amazon</h2><p class="rv-sub">Affiliate links. As an Amazon Associate I earn from qualifying purchases. Check current price, reviews, and fitment on Amazon before buying.</p><ul><li><strong>Digital multimeter</strong><span>Voltage, continuity, and DC amps for troubleshooting.</span><a href="https://www.amazon.com/s?k=digital+multimeter&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>RV propane and carbon monoxide detector (12V)</strong><span>Replace by the date printed on the unit.</span><a href="https://www.amazon.com/s?k=RV+propane+carbon+monoxide+detector+12V&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>ABC fire extinguisher for RV</strong><span>Mount near the exit; check gauge and date.</span><a href="https://www.amazon.com/s?k=ABC+fire+extinguisher+RV&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>RV tire pressure gauge (up to 100 PSI)</strong><span>Check cold pressure before every trip.</span><a href="https://www.amazon.com/s?k=RV+tire+pressure+gauge+100+psi&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li></ul></section>
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+<p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you. See the <a href="../">home page</a> for details.</p>
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+(function(){
+const LISTS = [["paper", "Before you go: paperwork and research", ["Ask for the VIN and run a title/history check; confirm the title is clean (not salvage, rebuilt, or lien-encumbered)", "Search the VIN and model for open safety recalls (NHTSA) and read owner-forum complaints for that model year", "Ask for maintenance records, original manuals, and any warranty paperwork or extended-warranty transferability", "Check the GVWR, cargo carrying capacity (CCC) sticker, and compare to what you plan to carry and tow", "Confirm your tow vehicle can legally and safely tow it (see the Tow Vehicle Capacity Check)", "Get a quote for insurance and storage before committing"]], ["outside", "Exterior, roof, and seals", ["Walk the roof (if rated) or use a ladder/drone: look for soft spots, cracks, lifted seams, and dried sealant", "Inspect every roof penetration, vent, skylight, A/C shroud, and antenna for failed sealant", "Look for delamination: bubbles, waves, or soft panels in fiberglass sidewalls, especially near windows and corners", "Check window and door seals, compartment doors, and the slide-out seals for gaps, cracks, or water staining", "Look under the unit for frame rust, bent crossmembers, sagging floors, or heavy undercoating hiding repairs", "Inspect the awning fabric and arms; extend and retract it fully", "Check the sealant lines and trim around the front cap and rear cap; these are common leak points"]], ["chassis", "Frame, axles, tires, and brakes", ["Check tire DOT date codes: replace if older than about 5-7 years regardless of tread depth", "Look for uneven tire wear, which can indicate bent axles or alignment problems", "Inspect leaf springs, shackles, and equalizers for cracks, rust, or worn bushings", "Check brake pads/shoes, drums, and magnets if possible; ask when bearings were last serviced", "Inspect the hitch coupler, tongue jack, safety chain tabs, and breakaway switch", "Run the stabilizers/leveling jacks up and down; check for leaks or noise on hydraulic jacks", "Motorhome: check engine/transmission records, listen for noises, check fluids, and look for oil or coolant leaks"]], ["water", "Water and plumbing", ["Smell inside with the doors closed: musty or mildew odors usually mean water intrusion", "Press floors near doors, toilets, tubs, and under windows; any softness is a red flag", "Look in cabinets and under sinks for water stains, rot, or fresh sealant covering damage", "Run the water pump and every faucet; check for steady pressure, leaks, and a pump that cycles when nothing is open", "Connect city water through a regulator and check for leaks at fittings and the water heater", "Flush the toilet, run the shower, and watch the drains; check for slow drains and tank sensor operation", "Operate the water heater on both propane and electric (if equipped)"]], ["electrical", "Electrical and propane", ["Plug into shore power; check the converter/charger, outlets (use a tester), GFCI, and the breaker panel", "Test the batteries: age, terminal corrosion, resting voltage, and whether they hold a load", "Check 12V lights, fans, water pump, slide motors, jacks, and awning on battery power", "Inspect the propane system: tanks' manufacture/recertification dates, regulator, hoses, and a leak test of the connections", "Test the propane detector, smoke detector, and CO detector; check the fire extinguisher date", "Test the generator (if equipped) under load and note the hours", "Look for amateur wiring, extension-cord repairs, or scorched or melted connectors at the shore-power inlet"]], ["appliances", "Appliances and interior", ["Run the air conditioner for 15-20 minutes; confirm it cools and the condensate drains", "Test the furnace through a full cycle; confirm it lights and shuts off normally", "Test the refrigerator on every available power mode (propane/AC/12V) and confirm it actually cools", "Test the stove, oven, and microwave", "Open and close every slide-out several times; watch for smooth, level movement and tight seals when closed", "Open every window, door, drawer, and cabinet; check latches and hinges", "Check the mattress, upholstery, and flooring for stains, sagging, or soft spots", "Confirm every item in the listing is present: TV, antenna, inverter, solar, hitch, and similar extras"]], ["drive", "Test drive or tow", ["Hook up to your own tow vehicle if possible and check the trailer lights and brake operation", "Tow it on a variety of roads; note any sway, vibration, or pulling to one side", "Check the tongue weight and whether the trailer sits level while hitched", "Motorhome: check braking, steering, alignment, and temperature gauges on a longer drive", "Pay for an independent RV inspection (PDI or NRVIA-certified inspector) before closing, especially on used units"]]];
+const PFX = "rvtoolkit.buying.";
+
+const root = $("lists");
+LISTS.forEach(([id, title, items]) => {
+  const card = document.createElement("section"); card.className = "card";
+  const h = document.createElement("h2"); h.textContent = title; card.appendChild(h);
+  const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("div"); bar.appendChild(fill);
+  const prog = document.createElement("p"); prog.className = "note";
+  const ul = document.createElement("ul"); ul.className = "checklist";
+  const boxes = [];
+  const key = (i) => PFX + id + "." + i;
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    fill.style.width = (done / boxes.length * 100) + "%";
+    prog.textContent = done + " of " + boxes.length + " done";
+  };
+  items.forEach((text, i) => {
+    const li = document.createElement("li"); const lab = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    try { cb.checked = localStorage.getItem(key(i)) === "1"; } catch (e) {}
+    cb.addEventListener("change", () => { try { localStorage.setItem(key(i), cb.checked ? "1" : "0"); } catch (e) {} update(); });
+    const span = document.createElement("span"); span.textContent = text;
+    lab.append(cb, span); li.appendChild(lab); ul.appendChild(li); boxes.push(cb);
+  });
+  const reset = document.createElement("button"); reset.type = "button"; reset.className = "secondary"; reset.textContent = "Reset this list";
+  reset.addEventListener("click", () => { boxes.forEach((b, i) => { b.checked = false; try { localStorage.removeItem(key(i)); } catch (e) {} }); update(); });
+  card.append(bar, prog, ul, reset); root.appendChild(card); update();
+});
+})();
+
+</script>
+</body>
+</html>
