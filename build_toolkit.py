@@ -1057,6 +1057,7 @@ LANDING_HTML = """<!DOCTYPE html>
         <p class="subtitle">
           Practical hardware picks focused on fitment, real-world failure points, and avoiding expensive mistakes at the campground or shop.
         </p>
+        <p><a href="calculator/">Open the RV towing &amp; payload calculator &rarr;</a></p>
       </div>
       <div class="filter-bar" role="group" aria-label="Filter by category">
         <button type="button" class="filter-btn active" data-filter="all">All Gear</button>
