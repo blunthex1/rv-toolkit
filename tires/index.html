@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tire Load, Pressure & Age Checker - RV Toolkit</title>
+<meta name="description" content="Check RV tire load vs. rating, DOT date code age, and pressure vs. temperature." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/" aria-current="page">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Tire Load, Pressure &amp; Age</h1>
+<p class="lead">Check load per tire against the rating, decode the DOT age code, and estimate pressure changes with temperature.</p>
+
+<section class="card">
+<h2>Tire load check</h2>
+<div class="grid">
+<div><label for="axle">Loaded axle weight (lb, from a scale)</label><input id="axle" type="number" min="0" value="3500"></div>
+<div><label for="count">Tires on this axle</label><select id="count"><option value="2">2 (single)</option><option value="4">4 (duals)</option></select></div>
+<div><label for="rating">Tire max load rating (lb each, sidewall)</label><input id="rating" type="number" min="0" value="2150"></div>
+<div><label for="imb">Left/right imbalance allowance (%)</label><input id="imb" type="number" min="0" value="5"></div>
+<div><label for="maxpsi">Max cold PSI (sidewall)</label><input id="maxpsi" type="number" min="0" value="80"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Load per tire</div><div class="v" id="perTire">-</div></div>
+<div class="stat"><div class="k">% of tire rating</div><div class="v" id="pct">-</div></div>
+<div class="stat"><div class="k">Capacity margin</div><div class="v" id="margin">-</div></div>
+</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="msg" id="loadMsg"></div>
+<p class="note">Rule of thumb: keep load at or below about 90% of the rating. Pressure: ST trailer tires are commonly run at the sidewall max cold PSI; for other tires use the manufacturer's load/inflation table for the measured load.</p>
+</section>
+
+<section class="card">
+<h2>Tire age (DOT date code)</h2>
+<div class="grid">
+<div><label for="dot">Last 4 digits of DOT code (WWYY)</label><input id="dot" type="text" inputmode="numeric" maxlength="4" value="2321"></div>
+</div>
+<div class="msg" id="dotMsg"></div>
+<p class="note">Many RV and tire makers advise inspecting tires at 5 years and replacing by about 10 years regardless of tread; follow your tire maker's guidance.</p>
+</section>
+
+<section class="card">
+<h2>Pressure vs. temperature</h2>
+<div class="grid">
+<div><label for="psi">Cold pressure you set (PSI)</label><input id="psi" type="number" value="65"></div>
+<div><label for="t1">Temperature when set (&deg;F)</label><input id="t1" type="number" value="70"></div>
+<div><label for="t2">Expected ambient (&deg;F)</label><input id="t2" type="number" value="40"></div>
+</div>
+<div class="msg" id="tempMsg"></div>
+<p class="note">Approximation: about 1 PSI per 10&deg;F change. Always set pressure cold (not driven for 3+ hours) and never exceed the sidewall max.</p>
+</section>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+function loadCheck() {
+  const axle = num("axle"), n = num("count"), rating = num("rating");
+  const per = n ? axle / n * (1 + num("imb") / 100) : 0;
+  const pct = rating ? per / rating * 100 : 0;
+  $("perTire").textContent = fmt(per) + " lb";
+  $("pct").textContent = fmt(pct, 1) + "%";
+  $("margin").textContent = fmt(rating - per) + " lb";
+  $("bar").style.width = Math.min(pct, 100) + "%";
+  $("bar").style.background = pct > 100 ? "var(--bad)" : pct > 90 ? "var(--warn)" : "var(--ok)";
+  if (!rating || !axle) return setMsg("loadMsg", "", "Enter axle weight and tire rating.");
+  if (pct > 100) setMsg("loadMsg", "bad", "Overloaded: load exceeds the tire rating. Use higher-rated tires or reduce weight.");
+  else if (pct > 90) setMsg("loadMsg", "warn", "Marginal: under 10% margin. Consider a higher load range.");
+  else setMsg("loadMsg", "ok", "Within the suggested margin. Inflate per the tire maker's table for this load (not above sidewall max " + fmt(num("maxpsi")) + " PSI).");
+}
+function dotCheck() {
+  const s = $("dot").value.trim();
+  if (!/^\d{4}$/.test(s)) return setMsg("dotMsg", "", "Enter 4 digits, e.g. 2321 = week 23 of 2021.");
+  const wk = parseInt(s.slice(0, 2), 10), yr = 2000 + parseInt(s.slice(2), 10);
+  if (wk < 1 || wk > 53) return setMsg("dotMsg", "bad", "Week must be 01-53.");
+  const made = new Date(Date.UTC(yr, 0, 1 + (wk - 1) * 7));
+  const age = (Date.now() - made.getTime()) / (365.25 * 86400000);
+  const cls = age >= 10 ? "bad" : age >= 5 ? "warn" : "ok";
+  const tip = age >= 10 ? "Replace." : age >= 5 ? "Inspect closely (sidewall cracking, tread)." : "Age looks fine.";
+  setMsg("dotMsg", cls, "Made about week " + wk + " of " + yr + " (" + fmt(Math.max(age, 0), 1) + " years old). " + tip);
+}
+function tempCheck() {
+  const d = (num("t2") - num("t1")) / 10;
+  setMsg("tempMsg", "", "Expect roughly " + fmt(num("psi") + d, 1) + " PSI at " + fmt(num("t2")) + "\u00b0F (" + (d >= 0 ? "+" : "") + fmt(d, 1) + " PSI).");
+}
+["axle", "count", "rating", "imb", "maxpsi"].forEach((i) => $(i).addEventListener("input", loadCheck));
+$("dot").addEventListener("input", dotCheck);
+["psi", "t1", "t2"].forEach((i) => $(i).addEventListener("input", tempCheck));
+loadCheck(); dotCheck(); tempCheck();
+
+</script>
+</body>
+</html>

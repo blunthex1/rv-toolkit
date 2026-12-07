@@ -321,8 +321,17 @@
       }
     }
   </style>
+<style>
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
 </head>
 <body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/" aria-current="page">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
   <div class="container">
     <header>
       <div>

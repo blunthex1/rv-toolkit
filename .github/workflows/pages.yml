@@ -26,12 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build toolkit
-        run: python build_toolkit.py --out-dir build --force
-      - name: Assemble site
-        run: |
-          mkdir -p _site/calculator
-          cp build/landing/index.html _site/index.html
-          cp build/calculator/index.html _site/calculator/index.html
+        run: python build_toolkit.py --out-dir build --force --site-dir _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import shutil
 from pathlib import Path
 from typing import Dict
 
@@ -2008,15 +2010,868 @@ WATCHLIST_EXAMPLE_JSON = """[
 """
 
 
+# ---------------------------------------------------------------------------
+# Expansion: shared navigation, additional tool pages, and owner's manual directory
+# ---------------------------------------------------------------------------
+
+LINKS_CHECKED_ON = "2026-12-07"
+
+# (label, path relative to site root). Home is the site root.
+SITE_PAGES = [
+    ("Home", ""),
+    ("Payload", "calculator/"),
+    ("Tires", "tires/"),
+    ("Electrical", "electrical/"),
+    ("Power & Solar", "power/"),
+    ("Propane & Water", "tanks/"),
+    ("Maintenance", "maintenance/"),
+    ("Towing", "towing/"),
+    ("Trip Cost", "trip/"),
+    ("Owner's Manuals", "manuals/"),
+]
+
+NAV_CSS = r"""
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+"""
+
+
+def nav_html(prefix: str, current: str) -> str:
+    items = []
+    for label, path in SITE_PAGES:
+        href = (prefix + path) if (prefix + path) else "./"
+        if path == "" and prefix == "":
+            href = "./"
+        cur = ' aria-current="page"' if path == current else ""
+        items.append(f'<li><a href="{href}"{cur}>{label.replace("&", "&amp;")}</a></li>')
+    return '<nav class="rvnav" aria-label="RV toolkit"><ul>' + "".join(items) + "</ul></nav>"
+
+
+def inject_nav(html: str, prefix: str, current: str) -> str:
+    """Add the shared nav to an existing generated page."""
+    if "</head>" not in html or "<body>" not in html:
+        raise ValueError("page is missing <head> or <body>")
+    html = html.replace("</head>", "<style>" + NAV_CSS + "</style>\n</head>", 1)
+    return html.replace("<body>", "<body>\n" + nav_html(prefix, current), 1)
+
+
+PAGE_CSS = r"""
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+"""
+
+PAGE_TMPL = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>%%TITLE%%</title>
+<meta name="description" content="%%DESC%%" />
+<style>%%CSS%%</style>
+</head>
+<body>
+%%NAV%%
+<main class="wrap">
+<h1>%%H1%%</h1>
+<p class="lead">%%LEAD%%</p>
+%%BODY%%
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="%%HOME%%">home page</a>).
+</footer>
+</main>
+<script>
+%%JS%%
+</script>
+</body>
+</html>
+"""
+
+JS_COMMON = r"""
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+"""
+
+
+def render_page(slug: str, title: str, desc: str, h1: str, lead: str, body: str, js: str) -> str:
+    html = PAGE_TMPL
+    for key, val in (
+        ("%%TITLE%%", title), ("%%DESC%%", desc), ("%%H1%%", h1), ("%%LEAD%%", lead),
+        ("%%CSS%%", PAGE_CSS + NAV_CSS), ("%%NAV%%", nav_html("../", slug)), ("%%HOME%%", "../"),
+    ):
+        html = html.replace(key, val)
+    html = html.replace("%%BODY%%", body).replace("%%JS%%", JS_COMMON + js)
+    return html
+
+
+# ---------------------------- Tires ----------------------------
+TIRES_BODY = r"""
+<section class="card">
+<h2>Tire load check</h2>
+<div class="grid">
+<div><label for="axle">Loaded axle weight (lb, from a scale)</label><input id="axle" type="number" min="0" value="3500"></div>
+<div><label for="count">Tires on this axle</label><select id="count"><option value="2">2 (single)</option><option value="4">4 (duals)</option></select></div>
+<div><label for="rating">Tire max load rating (lb each, sidewall)</label><input id="rating" type="number" min="0" value="2150"></div>
+<div><label for="imb">Left/right imbalance allowance (%)</label><input id="imb" type="number" min="0" value="5"></div>
+<div><label for="maxpsi">Max cold PSI (sidewall)</label><input id="maxpsi" type="number" min="0" value="80"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Load per tire</div><div class="v" id="perTire">-</div></div>
+<div class="stat"><div class="k">% of tire rating</div><div class="v" id="pct">-</div></div>
+<div class="stat"><div class="k">Capacity margin</div><div class="v" id="margin">-</div></div>
+</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="msg" id="loadMsg"></div>
+<p class="note">Rule of thumb: keep load at or below about 90% of the rating. Pressure: ST trailer tires are commonly run at the sidewall max cold PSI; for other tires use the manufacturer's load/inflation table for the measured load.</p>
+</section>
+
+<section class="card">
+<h2>Tire age (DOT date code)</h2>
+<div class="grid">
+<div><label for="dot">Last 4 digits of DOT code (WWYY)</label><input id="dot" type="text" inputmode="numeric" maxlength="4" value="2321"></div>
+</div>
+<div class="msg" id="dotMsg"></div>
+<p class="note">Many RV and tire makers advise inspecting tires at 5 years and replacing by about 10 years regardless of tread; follow your tire maker's guidance.</p>
+</section>
+
+<section class="card">
+<h2>Pressure vs. temperature</h2>
+<div class="grid">
+<div><label for="psi">Cold pressure you set (PSI)</label><input id="psi" type="number" value="65"></div>
+<div><label for="t1">Temperature when set (&deg;F)</label><input id="t1" type="number" value="70"></div>
+<div><label for="t2">Expected ambient (&deg;F)</label><input id="t2" type="number" value="40"></div>
+</div>
+<div class="msg" id="tempMsg"></div>
+<p class="note">Approximation: about 1 PSI per 10&deg;F change. Always set pressure cold (not driven for 3+ hours) and never exceed the sidewall max.</p>
+</section>
+"""
+
+TIRES_JS = r"""
+function loadCheck() {
+  const axle = num("axle"), n = num("count"), rating = num("rating");
+  const per = n ? axle / n * (1 + num("imb") / 100) : 0;
+  const pct = rating ? per / rating * 100 : 0;
+  $("perTire").textContent = fmt(per) + " lb";
+  $("pct").textContent = fmt(pct, 1) + "%";
+  $("margin").textContent = fmt(rating - per) + " lb";
+  $("bar").style.width = Math.min(pct, 100) + "%";
+  $("bar").style.background = pct > 100 ? "var(--bad)" : pct > 90 ? "var(--warn)" : "var(--ok)";
+  if (!rating || !axle) return setMsg("loadMsg", "", "Enter axle weight and tire rating.");
+  if (pct > 100) setMsg("loadMsg", "bad", "Overloaded: load exceeds the tire rating. Use higher-rated tires or reduce weight.");
+  else if (pct > 90) setMsg("loadMsg", "warn", "Marginal: under 10% margin. Consider a higher load range.");
+  else setMsg("loadMsg", "ok", "Within the suggested margin. Inflate per the tire maker's table for this load (not above sidewall max " + fmt(num("maxpsi")) + " PSI).");
+}
+function dotCheck() {
+  const s = $("dot").value.trim();
+  if (!/^\d{4}$/.test(s)) return setMsg("dotMsg", "", "Enter 4 digits, e.g. 2321 = week 23 of 2021.");
+  const wk = parseInt(s.slice(0, 2), 10), yr = 2000 + parseInt(s.slice(2), 10);
+  if (wk < 1 || wk > 53) return setMsg("dotMsg", "bad", "Week must be 01-53.");
+  const made = new Date(Date.UTC(yr, 0, 1 + (wk - 1) * 7));
+  const age = (Date.now() - made.getTime()) / (365.25 * 86400000);
+  const cls = age >= 10 ? "bad" : age >= 5 ? "warn" : "ok";
+  const tip = age >= 10 ? "Replace." : age >= 5 ? "Inspect closely (sidewall cracking, tread)." : "Age looks fine.";
+  setMsg("dotMsg", cls, "Made about week " + wk + " of " + yr + " (" + fmt(Math.max(age, 0), 1) + " years old). " + tip);
+}
+function tempCheck() {
+  const d = (num("t2") - num("t1")) / 10;
+  setMsg("tempMsg", "", "Expect roughly " + fmt(num("psi") + d, 1) + " PSI at " + fmt(num("t2")) + "\u00b0F (" + (d >= 0 ? "+" : "") + fmt(d, 1) + " PSI).");
+}
+["axle", "count", "rating", "imb", "maxpsi"].forEach((i) => $(i).addEventListener("input", loadCheck));
+$("dot").addEventListener("input", dotCheck);
+["psi", "t1", "t2"].forEach((i) => $(i).addEventListener("input", tempCheck));
+loadCheck(); dotCheck(); tempCheck();
+"""
+
+# ---------------------------- Electrical ----------------------------
+ELEC_BODY = r"""
+<section class="card">
+<h2>30A / 50A shore power load</h2>
+<div class="grid">
+<div><label for="svc">Service</label><select id="svc"><option value="30">30 amp (120 V, 3,600 W)</option><option value="50">50 amp (2 &times; 120 V legs, up to 12,000 W)</option></select></div>
+</div>
+<table style="margin-top:1rem">
+<thead><tr><th>Appliance</th><th>Watts</th><th>Qty running</th><th class="legcol">Leg</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="results">
+<div class="stat"><div class="k">Total load</div><div class="v" id="totW">-</div></div>
+<div class="stat"><div class="k" id="l1k">Amps</div><div class="v" id="l1">-</div></div>
+<div class="stat"><div class="k" id="l2k">Limit (80% continuous)</div><div class="v" id="l2">-</div></div>
+</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="msg" id="msg"></div>
+<p class="note">Watts are typical placeholders &mdash; edit to match your nameplates. Amps = watts &divide; 120. Staying under ~80% of the breaker rating is the common continuous-load guideline. A 30A service has a single 120 V leg; a 50A service has two, and loads should be balanced between them. Starting surge of A/C compressors is not modeled.</p>
+</section>
+"""
+
+ELEC_JS = r"""
+const APPLIANCES = [
+  ["Air conditioner #1 (13.5k BTU)", 1500, 0, 1], ["Air conditioner #2", 1500, 0, 2],
+  ["Microwave", 1200, 0, 1], ["Electric water heater element", 1440, 0, 2],
+  ["Space heater", 1500, 0, 2], ["Residential refrigerator", 300, 0, 1],
+  ["Converter / battery charger", 600, 1, 1], ["Coffee maker", 900, 0, 1],
+  ["Electric kettle", 1500, 0, 2], ["Hair dryer", 1500, 0, 1],
+  ["Clothes dryer (120 V)", 1800, 0, 2], ["Induction cooktop", 1800, 0, 2],
+  ["TV / electronics", 150, 1, 1], ["Lights & misc.", 200, 1, 1],
+];
+const tbody = $("rows");
+APPLIANCES.forEach((a, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="w' + i + '" value="' + a[1] + '"></td>' +
+    '<td><input type="number" min="0" id="q' + i + '" value="' + a[2] + '"></td>' +
+    '<td class="legcol"><select id="g' + i + '"><option value="1">L1</option><option value="2">L2</option></select></td>';
+  tr.firstChild.textContent = a[0];
+  tbody.appendChild(tr);
+  tr.querySelector("#g" + i).value = String(a[3]);
+});
+function calc() {
+  const svc = parseInt($("svc").value, 10);
+  const legs = svc === 50 ? 2 : 1;
+  document.querySelectorAll(".legcol").forEach((e) => { e.style.display = legs === 2 ? "" : "none"; });
+  const leg = [0, 0, 0];
+  APPLIANCES.forEach((a, i) => {
+    const w = num("w" + i) * num("q" + i);
+    leg[legs === 2 ? parseInt($("g" + i).value, 10) : 1] += w;
+  });
+  const total = leg[1] + leg[2];
+  const limitA = svc * 0.8;
+  $("totW").textContent = fmt(total) + " W";
+  let worst;
+  if (legs === 2) {
+    $("l1k").textContent = "L1 / L2 amps";
+    $("l1").textContent = fmt(leg[1] / 120, 1) + " / " + fmt(leg[2] / 120, 1) + " A";
+    worst = Math.max(leg[1], leg[2]) / 120;
+  } else {
+    $("l1k").textContent = "Amps";
+    $("l1").textContent = fmt(leg[1] / 120, 1) + " A";
+    worst = leg[1] / 120;
+  }
+  $("l2").textContent = fmt(limitA, 0) + " A of " + svc + " A";
+  const pct = worst / svc * 100;
+  $("bar").style.width = Math.min(pct, 100) + "%";
+  $("bar").style.background = worst > svc ? "var(--bad)" : worst > limitA ? "var(--warn)" : "var(--ok)";
+  if (worst > svc) setMsg("msg", "bad", "Over the breaker rating on at least one leg (" + fmt(worst, 1) + " A). Turn something off.");
+  else if (worst > limitA) setMsg("msg", "warn", "Above 80% (" + fmt(worst, 1) + " A of " + svc + " A). Expect nuisance trips; reduce load or balance legs.");
+  else setMsg("msg", "ok", "OK: " + fmt(worst, 1) + " A on the busiest leg, " + fmt(limitA - worst, 1) + " A of headroom to 80%.");
+}
+document.addEventListener("input", calc);
+calc();
+"""
+
+# ---------------------------- Power & Solar ----------------------------
+POWER_BODY = r"""
+<section class="card">
+<h2>Daily energy use</h2>
+<table>
+<thead><tr><th>Load</th><th>Watts</th><th>Hours / day</th><th>Qty</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</section>
+<section class="card">
+<h2>System assumptions</h2>
+<div class="grid">
+<div><label for="volts">Battery bank voltage</label><select id="volts"><option>12</option><option>24</option><option>48</option></select></div>
+<div><label for="chem">Battery type (usable depth of discharge)</label><select id="chem"><option value="0.8">Lithium (LiFePO4) &ndash; 80%</option><option value="0.5">AGM / lead-acid &ndash; 50%</option></select></div>
+<div><label for="days">Days of autonomy (no sun)</label><input id="days" type="number" min="1" value="2"></div>
+<div><label for="sun">Peak sun hours / day</label><input id="sun" type="number" min="0.5" step="0.5" value="4"></div>
+<div><label for="eff">System efficiency (derate)</label><input id="eff" type="number" min="0.3" max="1" step="0.05" value="0.75"></div>
+<div><label for="acpk">Largest AC load via inverter (W)</label><input id="acpk" type="number" min="0" value="1000"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Daily use</div><div class="v" id="wh">-</div></div>
+<div class="stat"><div class="k">Daily amp-hours</div><div class="v" id="ah">-</div></div>
+<div class="stat"><div class="k">Battery bank (usable-adjusted)</div><div class="v" id="bank">-</div></div>
+<div class="stat"><div class="k">Solar array to recover daily use</div><div class="v" id="solar">-</div></div>
+<div class="stat"><div class="k">MPPT controller (min.)</div><div class="v" id="mppt">-</div></div>
+<div class="stat"><div class="k">Inverter (min.)</div><div class="v" id="inv">-</div></div>
+</div>
+<p class="note">Formulas: battery Ah = daily Wh &divide; volts &divide; DoD &times; days; solar W = daily Wh &divide; (sun hours &times; efficiency); controller amps = array W &divide; battery volts &times; 1.25; inverter = largest AC load &times; 1.25. Use duty-cycle averages for compressor fridges. Size wiring and fusing per component manuals and local code.</p>
+</section>
+"""
+
+POWER_JS = r"""
+const LOADS = [
+  ["LED lighting", 30, 5, 1], ["12 V compressor fridge (avg duty)", 60, 8, 1],
+  ["Water pump", 60, 0.5, 1], ["Furnace blower", 70, 4, 1], ["Roof vent fan", 30, 8, 1],
+  ["Phones / laptop charging", 60, 3, 1], ["TV", 60, 3, 1], ["Microwave (via inverter)", 1000, 0.2, 1],
+  ["CPAP", 40, 8, 0],
+];
+LOADS.forEach((l, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="w' + i + '" value="' + l[1] + '"></td>' +
+    '<td><input type="number" min="0" step="0.1" id="h' + i + '" value="' + l[2] + '"></td>' +
+    '<td><input type="number" min="0" id="q' + i + '" value="' + l[3] + '"></td>';
+  tr.firstChild.textContent = l[0];
+  $("rows").appendChild(tr);
+});
+function calc() {
+  let wh = 0;
+  LOADS.forEach((l, i) => { wh += num("w" + i) * num("h" + i) * num("q" + i); });
+  const v = num("volts"), dod = num("chem"), days = num("days"), sun = num("sun"), eff = num("eff");
+  const ah = v ? wh / v : 0;
+  const arrayW = sun * eff ? wh / (sun * eff) : 0;
+  $("wh").textContent = fmt(wh) + " Wh";
+  $("ah").textContent = fmt(ah, 1) + " Ah @ " + v + " V";
+  $("bank").textContent = fmt(dod ? ah * days / dod : 0) + " Ah";
+  $("solar").textContent = fmt(arrayW) + " W";
+  $("mppt").textContent = fmt(v ? arrayW / v * 1.25 : 0, 0) + " A";
+  $("inv").textContent = fmt(num("acpk") * 1.25) + " W";
+}
+document.addEventListener("input", calc);
+calc();
+"""
+
+# ---------------------------- Propane & Water ----------------------------
+TANKS_BODY = r"""
+<section class="card">
+<h2>Propane duration</h2>
+<table>
+<thead><tr><th>Appliance</th><th>BTU / hr</th><th>Hours / day</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="grid" style="margin-top:1rem">
+<div><label for="tsize">Tank size</label><select id="tsize"><option value="20">20 lb (about 4.7 gal)</option><option value="30">30 lb (about 7 gal)</option><option value="40">40 lb (about 9.4 gal)</option></select></div>
+<div><label for="tcount">Number of tanks</label><input id="tcount" type="number" min="1" value="2"></div>
+<div><label for="tfill">Fill level when starting (%)</label><input id="tfill" type="number" min="0" max="80" value="80"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Propane use</div><div class="v" id="lbsDay">-</div></div>
+<div class="stat"><div class="k">Usable propane</div><div class="v" id="lbsTotal">-</div></div>
+<div class="stat"><div class="k">Estimated days</div><div class="v" id="pdays">-</div></div>
+</div>
+<p class="note">Uses ~21,500 BTU per pound of propane. Tanks are filled to a maximum of 80% (the "tank size" is the nominal pounds of propane at that fill). Furnace and heater run-time swings widely with weather; log your own hours for better numbers.</p>
+</section>
+
+<section class="card">
+<h2>Water</h2>
+<div class="grid">
+<div><label for="ppl">People</label><input id="ppl" type="number" min="1" value="2"></div>
+<div><label for="gpd">Gallons per person per day</label><input id="gpd" type="number" min="0.5" step="0.5" value="6"></div>
+<div><label for="fresh">Fresh tank (gal)</label><input id="fresh" type="number" min="0" value="40"></div>
+<div><label for="gray">Gray tank (gal)</label><input id="gray" type="number" min="0" value="35"></div>
+<div><label for="grayPct">Share of use that goes to gray (%)</label><input id="grayPct" type="number" min="10" max="100" value="85"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Fresh lasts</div><div class="v" id="fdays">-</div></div>
+<div class="stat"><div class="k">Gray fills in</div><div class="v" id="gdays">-</div></div>
+<div class="stat"><div class="k">Limiting tank</div><div class="v" id="limit">-</div></div>
+</div>
+<p class="note">Water-saver habits (navy showers, paper plates) can bring use to 3&ndash;5 gal/person/day. Black tank capacity is usually the first limit with more people; plan dump stops accordingly. Water weighs about 8.3 lb/gal &mdash; remember it when checking payload.</p>
+</section>
+"""
+
+TANKS_JS = r"""
+const APPS = [["Furnace", 20000, 4], ["Water heater", 10000, 1.5], ["Stove top (3 burners, avg)", 15000, 1], ["Oven", 9000, 0.5], ["Absorption refrigerator", 1500, 12]];
+APPS.forEach((a, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td></td><td><input type="number" min="0" id="b' + i + '" value="' + a[1] + '"></td>' +
+    '<td><input type="number" min="0" step="0.1" id="h' + i + '" value="' + a[2] + '"></td>';
+  tr.firstChild.textContent = a[0];
+  $("rows").appendChild(tr);
+});
+function calc() {
+  let btu = 0;
+  APPS.forEach((a, i) => { btu += num("b" + i) * num("h" + i); });
+  const lbsDay = btu / 21500;
+  const usable = num("tsize") * num("tcount") * (num("tfill") / 80);
+  $("lbsDay").textContent = fmt(lbsDay, 2) + " lb/day";
+  $("lbsTotal").textContent = fmt(usable, 1) + " lb";
+  $("pdays").textContent = lbsDay ? fmt(usable / lbsDay, 1) + " days" : "-";
+  const use = num("ppl") * num("gpd");
+  const fd = use ? num("fresh") / use : 0;
+  const gd = use * num("grayPct") / 100 ? num("gray") / (use * num("grayPct") / 100) : 0;
+  $("fdays").textContent = fmt(fd, 1) + " days";
+  $("gdays").textContent = fmt(gd, 1) + " days";
+  $("limit").textContent = fd <= gd ? "Fresh water" : "Gray tank";
+}
+document.addEventListener("input", calc);
+calc();
+"""
+
+# ---------------------------- Maintenance ----------------------------
+MAINT_LISTS = [
+    ("pretrip", "Pre-trip (departure day)", [
+        "Hitch coupled, latched, pinned; safety chains crossed; breakaway cable attached",
+        "Trailer lights and brake lights checked (turn, brake, running, hazards)",
+        "Brake controller gain set; test trailer brakes",
+        "Tire pressures set cold; lug nuts torqued to spec; check tire condition",
+        "Propane off while traveling (unless your fridge instructions say otherwise); tanks secured",
+        "Fresh, gray, and black tanks as planned; drain valves closed and capped",
+        "Awning in and secured; slides in; steps up; stabilizers/jacks fully retracted",
+        "Roof vents/skylights closed; antenna lowered",
+        "Cabinets, fridge, and loose items secured; TV and doors latched",
+        "Shore power cord, water hose, and sewer hose stowed",
+        "Mirrors adjusted; weight distribution/sway control set",
+        "Walk-around: check for leaks, low hanging items, and wheel chocks removed",
+    ]),
+    ("spring", "Spring de-winterize", [
+        "Inspect roof, sealants, and seams for cracks or gaps",
+        "Check for rodent/pest damage; remove screens or blocks",
+        "Reinstall or reconnect batteries; charge fully",
+        "Bypass off: restore water heater to normal; reinstall filters",
+        "Flush antifreeze from water lines; sanitize fresh tank and lines",
+        "Check water heater, pump, and faucets for leaks",
+        "Test propane system for leaks; test LP, smoke, and CO detectors",
+        "Test furnace, A/C, fridge, stove, and all electrical outlets (GFCI)",
+        "Inspect tires, brakes, and wheel bearings",
+        "Lubricate slides, jacks, hinges, and locks per manufacturer",
+    ]),
+    ("winter", "Winterize (fall)", [
+        "Drain fresh, gray, and black tanks; flush black tank",
+        "Drain water heater (when cool and depressurized) and open low-point drains",
+        "Bypass water heater, then blow out lines with a regulated low-pressure air source (stay within your RV's PSI limit)",
+        "Add RV (propylene glycol) antifreeze to traps and drains; run through fixtures if using the pump method",
+        "Remove or drain inline filters; consult appliance manuals for ice-maker/washer steps",
+        "Disconnect batteries or put on a maintainer; store at full charge",
+        "Remove food; prop open fridge/freezer; use moisture absorbers",
+        "Clean and treat roof/awning; cover only with breathable material",
+        "Inflate tires to proper pressure; use blocks/covers to protect from sun",
+        "Seal openings against rodents (vents, wiring, plumbing penetrations)",
+        "Fill and stabilize fuel (motorhome/generator); change generator oil if due",
+        "Close propane valves; remove tanks or store properly",
+    ]),
+    ("annual", "Annual / periodic", [
+        "Repack or service wheel bearings and inspect brakes (per manufacturer interval)",
+        "Inspect water heater anode rod (if equipped) and flush tank",
+        "Inspect roof and reseal as needed (use sealant compatible with your roof)",
+        "Check fire extinguisher charge and expiration; replace detectors per date",
+        "Inspect LP hoses/regulator and test for leaks with soapy water or manometer",
+        "Check trailer frame, tongue, and hitch hardware for cracks or wear",
+        "Grease hitch ball/coupler, jacks, and slide mechanisms per manual",
+        "Check tire date codes and replace aged tires",
+        "Clean A/C filters and condenser; inspect furnace vent and exhaust",
+        "Test generator under load; change oil and filters per hours",
+        "Inspect awning fabric and arms; lubricate per manual",
+        "Check batteries: terminals, water (flooded), and charge state",
+    ]),
+]
+
+MAINT_BODY = r"""
+<div class="row" style="margin-bottom:1rem">
+<button type="button" onclick="window.print()">Print checklists</button>
+<span class="note" style="margin:0">Progress is saved in this browser only (localStorage). Nothing is sent anywhere.</span>
+</div>
+<div id="lists"></div>
+"""
+
+
+def build_maintenance_js() -> str:
+    return (
+        "const LISTS = " + json.dumps(MAINT_LISTS) + ";\n"
+        + r"""
+const root = $("lists");
+LISTS.forEach(([id, title, items]) => {
+  const card = document.createElement("section"); card.className = "card";
+  const h = document.createElement("h2"); h.textContent = title; card.appendChild(h);
+  const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("div"); bar.appendChild(fill);
+  const prog = document.createElement("p"); prog.className = "note";
+  const ul = document.createElement("ul"); ul.className = "checklist";
+  const boxes = [];
+  const key = (i) => "rvtoolkit.maint." + id + "." + i;
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    fill.style.width = (done / boxes.length * 100) + "%";
+    prog.textContent = done + " of " + boxes.length + " done";
+  };
+  items.forEach((text, i) => {
+    const li = document.createElement("li"); const lab = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    try { cb.checked = localStorage.getItem(key(i)) === "1"; } catch (e) {}
+    cb.addEventListener("change", () => { try { localStorage.setItem(key(i), cb.checked ? "1" : "0"); } catch (e) {} update(); });
+    const span = document.createElement("span"); span.textContent = text;
+    lab.append(cb, span); li.appendChild(lab); ul.appendChild(li); boxes.push(cb);
+  });
+  const reset = document.createElement("button"); reset.type = "button"; reset.className = "secondary"; reset.textContent = "Reset this list";
+  reset.addEventListener("click", () => { boxes.forEach((b, i) => { b.checked = false; try { localStorage.removeItem(key(i)); } catch (e) {} }); update(); });
+  card.append(bar, prog, ul, reset); root.appendChild(card); update();
+});
+"""
+    )
+
+
+# ---------------------------- Towing ----------------------------
+TOWING_BODY = r"""
+<section class="card">
+<h2>Tow vehicle &amp; trailer check</h2>
+<div class="grid">
+<div><label for="trate">Tow rating (lb)</label><input id="trate" type="number" min="0" value="7500"></div>
+<div><label for="gcwr">GCWR (lb)</label><input id="gcwr" type="number" min="0" value="14000"></div>
+<div><label for="veh">Tow vehicle weight, ready to go (lb)</label><input id="veh" type="number" min="0" value="5600"></div>
+<div><label for="pay">Payload capacity (lb, door placard)</label><input id="pay" type="number" min="0" value="1600"></div>
+<div><label for="cargo">Passengers + cargo in vehicle (lb)</label><input id="cargo" type="number" min="0" value="500"></div>
+<div><label for="trl">Loaded trailer weight (lb)</label><input id="trl" type="number" min="0" value="6200"></div>
+<div><label for="tw">Tongue / pin weight (lb)</label><input id="tw" type="number" min="0" value="780"></div>
+<div><label for="ttype">Trailer type</label><select id="ttype"><option value="conv">Conventional (bumper pull)</option><option value="fifth">Fifth wheel / gooseneck</option></select></div>
+</div>
+<div id="checks"></div>
+<p class="note">Guidelines used: trailer under ~80% of tow rating; vehicle + cargo + trailer under GCWR; tongue weight 10&ndash;15% of trailer (conventional) or 15&ndash;25% pin weight (fifth wheel); tongue weight must fit within remaining payload. Weigh at a CAT scale for real numbers.</p>
+</section>
+
+<section class="card">
+<h2>Hitch classes (typical ratings)</h2>
+<table>
+<thead><tr><th>Class</th><th>Max trailer weight</th><th>Max tongue weight</th></tr></thead>
+<tbody>
+<tr><td>I</td><td>~2,000 lb</td><td>~200 lb</td></tr>
+<tr><td>II</td><td>~3,500 lb</td><td>~350 lb</td></tr>
+<tr><td>III</td><td>~5,000 lb (up to ~8,000 lb weight-distributing)</td><td>~500 lb (up to ~800 lb WD)</td></tr>
+<tr><td>IV</td><td>~10,000 lb (up to ~12,000 lb WD)</td><td>~1,000 lb (up to ~1,200 lb WD)</td></tr>
+<tr><td>V</td><td>12,000+ lb</td><td>1,200+ lb</td></tr>
+</tbody></table>
+<p class="note">Ratings vary by manufacturer and vehicle. The effective limit is the lowest-rated component: receiver, ball, ball mount, coupler, or the vehicle itself.</p>
+</section>
+
+<section class="card">
+<h2>Towing tips</h2>
+<ul style="padding-left:1.2rem">
+<li>Use a weight-distributing hitch with sway control when the trailer is heavy relative to the vehicle or the manufacturer requires it.</li>
+<li>Level the loaded trailer (nose slightly low is fine, nose high is not) and keep heavy items low and forward of the axle.</li>
+<li>Install a brake controller and test it at low speed before every trip.</li>
+<li>Leave extra following distance; use tow/haul mode and a lower gear on grades.</li>
+<li>Check tire pressures cold and torque lug nuts after the first 50 miles on newly mounted wheels.</li>
+</ul>
+</section>
+"""
+
+TOWING_JS = r"""
+function row(label, cls, text) {
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  d.textContent = label + ": " + text; return d;
+}
+function calc() {
+  const trl = num("trl"), tw = num("tw"), out = $("checks");
+  out.replaceChildren();
+  const trate = num("trate");
+  const pct = trate ? trl / trate * 100 : 0;
+  out.append(row("Trailer vs. tow rating", pct > 100 ? "bad" : pct > 80 ? "warn" : "ok", fmt(trl) + " lb is " + fmt(pct) + "% of " + fmt(trate) + " lb"));
+  const comb = num("veh") + num("cargo") + trl;
+  out.append(row("Combined weight vs. GCWR", comb > num("gcwr") ? "bad" : comb > num("gcwr") * 0.95 ? "warn" : "ok", fmt(comb) + " lb of " + fmt(num("gcwr")) + " lb"));
+  const twPct = trl ? tw / trl * 100 : 0;
+  const lo = $("ttype").value === "conv" ? 10 : 15, hi = $("ttype").value === "conv" ? 15 : 25;
+  out.append(row("Tongue / pin weight", twPct < lo || twPct > hi ? "warn" : "ok", fmt(twPct, 1) + "% of trailer (target " + lo + "-" + hi + "%)"));
+  const left = num("pay") - num("cargo") - tw;
+  out.append(row("Payload remaining after tongue weight", left < 0 ? "bad" : left < 100 ? "warn" : "ok", fmt(left) + " lb"));
+}
+document.addEventListener("input", calc);
+calc();
+"""
+
+# ---------------------------- Trip cost ----------------------------
+TRIP_BODY = r"""
+<section class="card">
+<h2>Trip &amp; fuel cost</h2>
+<div class="grid">
+<div><label for="dist">One-way distance (miles)</label><input id="dist" type="number" min="0" value="600"></div>
+<div><label for="rt">Round trip?</label><select id="rt"><option value="2">Yes</option><option value="1">No (one way)</option></select></div>
+<div><label for="mpg">Towing MPG</label><input id="mpg" type="number" min="1" step="0.1" value="10"></div>
+<div><label for="price">Fuel price ($/gal)</label><input id="price" type="number" min="0" step="0.01" value="3.60"></div>
+<div><label for="mph">Average speed (mph)</label><input id="mph" type="number" min="10" value="55"></div>
+<div><label for="stops">Stop time per day (hours)</label><input id="stops" type="number" min="0" step="0.5" value="1.5"></div>
+<div><label for="nights">Nights at campsite</label><input id="nights" type="number" min="0" value="5"></div>
+<div><label for="rate">Campsite per night ($)</label><input id="rate" type="number" min="0" value="45"></div>
+<div><label for="other">Other costs: tolls, propane, food ($)</label><input id="other" type="number" min="0" value="150"></div>
+</div>
+<div class="results">
+<div class="stat"><div class="k">Fuel</div><div class="v" id="fuel">-</div></div>
+<div class="stat"><div class="k">Camping</div><div class="v" id="camp">-</div></div>
+<div class="stat"><div class="k">Total</div><div class="v" id="total">-</div></div>
+<div class="stat"><div class="k">Cost per mile</div><div class="v" id="cpm">-</div></div>
+<div class="stat"><div class="k">Driving time</div><div class="v" id="time">-</div></div>
+</div>
+<p class="note">Towing MPG is typically 30&ndash;50% lower than unloaded; use your own tank-to-tank numbers if available.</p>
+</section>
+"""
+
+TRIP_JS = r"""
+function calc() {
+  const miles = num("dist") * num("rt");
+  const gallons = num("mpg") ? miles / num("mpg") : 0;
+  const fuel = gallons * num("price"), camp = num("nights") * num("rate");
+  const total = fuel + camp + num("other");
+  $("fuel").textContent = "$" + fmt(fuel, 2) + " (" + fmt(gallons, 1) + " gal)";
+  $("camp").textContent = "$" + fmt(camp, 2);
+  $("total").textContent = "$" + fmt(total, 2);
+  $("cpm").textContent = miles ? "$" + fmt(total / miles, 2) : "-";
+  const hrs = num("mph") ? num("dist") / num("mph") : 0;
+  $("time").textContent = fmt(hrs, 1) + " h one way (+ stops)";
+}
+document.addEventListener("input", calc);
+calc();
+"""
+
+# ---------------------------- Owner's manuals ----------------------------
+# (category, name, official page, search domain, verified). "verified" means the URL
+# answered HTTP 200 on LINKS_CHECKED_ON; False means the site blocked or did not answer
+# an automated check (typically 403/429/401) so the link could not be confirmed.
+MANUAL_DIRECTORY = [
+    ("RV & Trailers", "Airstream", "https://www.airstream.com/owners/", "airstream.com", True),
+    ("RV & Trailers", "Jayco", "https://www.jayco.com/owners/", "jayco.com", True),
+    ("RV & Trailers", "Keystone RV", "https://www.keystonerv.com/", "keystonerv.com", True),
+    ("RV & Trailers", "Forest River", "https://forestriverinc.com/owners", "forestriverinc.com", False),
+    ("RV & Trailers", "Grand Design", "https://www.granddesignrv.com/owners", "granddesignrv.com", True),
+    ("RV & Trailers", "Winnebago", "https://www.winnebago.com/owners", "winnebago.com", True),
+    ("RV & Trailers", "Thor Motor Coach", "https://www.thormotorcoach.com/owners", "thormotorcoach.com", True),
+    ("RV & Trailers", "Heartland", "https://www.heartlandrvs.com/", "heartlandrvs.com", True),
+    ("RV & Trailers", "Coachmen", "https://www.coachmenrv.com/owners", "coachmenrv.com", False),
+    ("RV & Trailers", "Newmar", "https://www.newmarcorp.com/owners", "newmarcorp.com", True),
+    ("RV & Trailers", "Tiffin Motorhomes", "https://www.tiffinmotorhomes.com/", "tiffinmotorhomes.com", True),
+    ("RV & Trailers", "Lance Camper", "https://www.lancecamper.com/owners", "lancecamper.com", True),
+    ("RV & Trailers", "Alliance RV", "https://www.alliancerv.com/", "alliancerv.com", False),
+    ("RV & Trailers", "Cruiser RV", "https://www.cruiserrv.com/owners", "cruiserrv.com", True),
+    ("RV & Trailers", "Entegra Coach", "https://www.entegracoach.com/", "entegracoach.com", True),
+    ("RV & Trailers", "Fleetwood RV", "https://www.fleetwoodrv.com/owners", "fleetwoodrv.com", True),
+    ("RV & Trailers", "Palomino", "https://www.palominorv.com/owners", "palominorv.com", False),
+    ("Appliances & HVAC", "Dometic (incl. Atwood water heaters)", "https://www.dometic.com/en-us/us/service-support", "dometic.com", True),
+    ("Appliances & HVAC", "Suburban", "https://www.suburbanrv.com/", "suburbanrv.com", True),
+    ("Appliances & HVAC", "Furrion", "https://www.furrion.com/", "furrion.com", True),
+    ("Appliances & HVAC", "Norcold (Thetford)", "https://www.norcold.com/", "thetford.com", True),
+    ("Appliances & HVAC", "Truma", "https://www.truma.com/us/en", "truma.com", False),
+    ("Appliances & HVAC", "Airxcel / Coleman-Mach", "https://www.airxcel.com/", "airxcel.com", True),
+    ("Appliances & HVAC", "MaxxAir / Fantastic Fan", "https://www.maxxair.com/", "maxxair.com", True),
+    ("Water & Plumbing", "Thetford", "https://www.thetford.com/", "thetford.com", True),
+    ("Water & Plumbing", "Camco", "https://www.camco.net/", "camco.net", True),
+    ("Water & Plumbing", "Shurflo (Pentair)", "https://www.pentair.com/en-us/flow/commercial-products/water-supply-pumps/rv-water-delivery-pumps.html", "pentair.com", True),
+    ("Chassis, Slides & Leveling", "Lippert (LCI)", "https://www.lippert.com/", "lippert.com", True),
+    ("Chassis, Slides & Leveling", "Freightliner Custom Chassis", "https://www.freightlinerchassis.com/", "freightlinerchassis.com", True),
+    ("Chassis, Slides & Leveling", "Spartan RV Chassis", "https://spartaner.com/", "spartaner.com", True),
+    ("Chassis, Slides & Leveling", "Ford (owner manuals)", "https://www.ford.com/support/owner-manuals/", "ford.com", False),
+    ("Chassis, Slides & Leveling", "Ram / Mopar (owner manuals)", "https://www.mopar.com/en-us/my-vehicle/owners-manual.html", "mopar.com", False),
+    ("Chassis, Slides & Leveling", "Chevrolet (manuals & guides)", "https://www.chevrolet.com/support/vehicle/manuals-guides", "chevrolet.com", True),
+    ("Electrical, Solar & Generators", "Progressive Industries", "https://www.progressiveindustries.com/", "progressiveindustries.com", False),
+    ("Electrical, Solar & Generators", "Victron Energy", "https://www.victronenergy.com/support-and-downloads/manuals", "victronenergy.com", True),
+    ("Electrical, Solar & Generators", "Renogy", "https://www.renogy.com/", "renogy.com", True),
+    ("Electrical, Solar & Generators", "Go Power!", "https://gpelectric.com/", "gpelectric.com", False),
+    ("Electrical, Solar & Generators", "Honda Generators", "https://powerequipment.honda.com/generators", "powerequipment.honda.com", False),
+    ("Electrical, Solar & Generators", "Cummins Onan", "https://www.cummins.com/generators", "cummins.com", False),
+    ("Electrical, Solar & Generators", "Generac", "https://www.generac.com/service-support", "generac.com", True),
+    ("Electrical, Solar & Generators", "Champion Power Equipment", "https://www.championpowerequipment.com/", "championpowerequipment.com", True),
+    ("Hitches & Towing", "Equalizer Hitch", "https://www.equalizerhitch.com/", "equalizerhitch.com", True),
+    ("Hitches & Towing", "Blue Ox", "https://www.blueox.com/", "blueox.com", True),
+    ("Hitches & Towing", "Reese / Draw-Tite", "https://www.reesehitches.com/", "reesehitches.com", False),
+    ("Hitches & Towing", "CURT", "https://www.curtmfg.com/", "curtmfg.com", True),
+    ("Tires, TPMS & Antennas", "Goodyear", "https://www.goodyear.com/", "goodyear.com", False),
+    ("Tires, TPMS & Antennas", "Carlisle Tire", "https://www.carlislects.com/", "carlislects.com", True),
+    ("Tires, TPMS & Antennas", "TST TPMS", "https://www.tsttpms.com/", "tsttpms.com", True),
+    ("Tires, TPMS & Antennas", "Winegard", "https://www.winegard.com/", "winegard.com", False),
+]
+
+MANUALS_BODY = r"""
+<section class="card disclaimer">
+<strong>Links only &mdash; no manuals are hosted here.</strong>
+Owner's manuals are copyrighted by their manufacturers. This page links to each manufacturer's public website and builds search URLs; it does not copy, store, or redistribute any manual.
+Pages move and models change: confirm the exact model and model year, and use the manufacturer's current document. This site is not affiliated with any brand listed.
+Link status was checked automatically on <span id="checked"></span>. <span class="badge v">Link checked</span> responded normally; <span class="badge u">Unverified</span> could not be confirmed automatically (the site blocked or did not answer a bot request) &mdash; it is likely fine, but verify.
+</section>
+
+<section class="card">
+<h2>Search for a manual</h2>
+<div class="grid">
+<div><label for="q-brand">Brand / component</label><input id="q-brand" type="text" placeholder="e.g. Dometic Penguin" autocomplete="off"></div>
+<div><label for="q-model">Model / model year</label><input id="q-model" type="text" placeholder="e.g. 2019 Imagine 2400BH" autocomplete="off"></div>
+<div><label for="q-site">Limit search to site</label><select id="q-site"><option value="">Any site</option></select></div>
+<div><label for="q-doc">Document type</label><select id="q-doc">
+<option value="owner's manual">Owner's manual</option><option value="installation manual">Installation manual</option>
+<option value="wiring diagram">Wiring diagram</option><option value="parts list">Parts list</option><option value="">Any</option></select></div>
+</div>
+<div class="row" style="margin:.7rem 0">
+<label style="display:flex;gap:.4rem;align-items:center;margin:0"><input id="q-pdf" type="checkbox"> PDFs only (filetype:pdf)</label>
+</div>
+<div class="msg" id="q-text"></div>
+<div class="row" style="margin-top:.7rem">
+<a class="btn" id="go-google" target="_blank" rel="noopener noreferrer">Search Google</a>
+<a class="btn secondary" id="go-bing" target="_blank" rel="noopener noreferrer">Bing</a>
+<a class="btn secondary" id="go-ddg" target="_blank" rel="noopener noreferrer">DuckDuckGo</a>
+</div>
+<p class="note">Tip: model numbers and year are usually on the data plate/sticker on the unit (RV exterior near the entry door, inside a cabinet, or on the appliance itself).</p>
+</section>
+
+<section>
+<h2>Manufacturer directory</h2>
+<input id="filter" type="search" placeholder="Filter by brand or category..." aria-label="Filter directory" autocomplete="off">
+<div class="chips" id="chips" role="group" aria-label="Category"></div>
+<div class="dir" id="dir"></div>
+<p class="note" id="empty" hidden>No matches. Use the search box above to build a manual search instead.</p>
+</section>
+"""
+
+
+def build_manuals_js() -> str:
+    data = [
+        {"c": c, "n": n, "u": u, "d": d, "v": v} for c, n, u, d, v in MANUAL_DIRECTORY
+    ]
+    return (
+        "const DIR = " + json.dumps(data) + ";\n"
+        + 'const CHECKED = "' + LINKS_CHECKED_ON + '";\n'
+        + r"""
+$("checked").textContent = CHECKED;
+const enc = encodeURIComponent;
+function siteQuery(d, extra) { return "site:" + d + " " + (extra || "(\"owner's manual\" OR \"owners manual\" OR \"installation manual\")"); }
+const engines = {
+  google: (q) => "https://www.google.com/search?q=" + enc(q),
+  bing: (q) => "https://www.bing.com/search?q=" + enc(q),
+  ddg: (q) => "https://duckduckgo.com/?q=" + enc(q),
+};
+
+// search builder
+const siteSel = $("q-site");
+[...new Set(DIR.map((e) => e.d))].sort().forEach((d) => {
+  const o = document.createElement("option"); o.value = d; o.textContent = d; siteSel.appendChild(o);
+});
+function buildQuery() {
+  const parts = [];
+  if (siteSel.value) parts.push("site:" + siteSel.value);
+  const doc = $("q-doc").value; if (doc) parts.push('"' + doc + '"');
+  const brand = $("q-brand").value.trim(), model = $("q-model").value.trim();
+  if (brand) parts.push(brand);
+  if (model) parts.push(model);
+  if ($("q-pdf").checked) parts.push("filetype:pdf");
+  const q = parts.join(" ");
+  $("q-text").textContent = q ? "Query: " + q : "Enter a brand or model to build a search.";
+  $("go-google").href = engines.google(q); $("go-bing").href = engines.bing(q); $("go-ddg").href = engines.ddg(q);
+}
+["q-brand", "q-model", "q-site", "q-doc", "q-pdf"].forEach((i) => { $(i).addEventListener("input", buildQuery); $(i).addEventListener("change", buildQuery); });
+buildQuery();
+
+// directory
+let cat = "All";
+const cats = ["All", ...new Set(DIR.map((e) => e.c))];
+cats.forEach((c) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (c === cat ? " active" : ""); b.textContent = c;
+  b.addEventListener("click", () => { cat = c; [...$("chips").children].forEach((x) => x.classList.toggle("active", x === b)); render(); });
+  $("chips").appendChild(b);
+});
+function link(text, href, cls) {
+  const a = document.createElement("a"); a.textContent = text; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; if (cls) a.className = cls; return a;
+}
+function render() {
+  const f = $("filter").value.trim().toLowerCase();
+  const root = $("dir"); root.replaceChildren();
+  const list = DIR.filter((e) => (cat === "All" || e.c === cat) && (!f || (e.n + " " + e.c + " " + e.d).toLowerCase().includes(f)));
+  list.forEach((e) => {
+    const card = document.createElement("article"); card.className = "card";
+    const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = e.c;
+    const h = document.createElement("h3"); h.style.margin = "0"; h.textContent = e.n;
+    const badge = document.createElement("span"); badge.className = "badge " + (e.v ? "v" : "u"); badge.textContent = e.v ? "Link checked" : "Unverified";
+    const row = document.createElement("div"); row.className = "row";
+    row.append(link("Official site / support", e.u, "btn"), link("Search manuals", engines.google(siteQuery(e.d)), "btn secondary"));
+    card.append(tag, h, badge, row); root.appendChild(card);
+  });
+  $("empty").hidden = list.length > 0;
+}
+$("filter").addEventListener("input", render);
+render();
+"""
+    )
+
+
+EXTRA_PAGES = {
+    "tires": ("Tire Load, Pressure & Age Checker - RV Toolkit",
+              "Check RV tire load vs. rating, DOT date code age, and pressure vs. temperature.",
+              "Tire Load, Pressure &amp; Age", "Check load per tire against the rating, decode the DOT age code, and estimate pressure changes with temperature.",
+              TIRES_BODY, TIRES_JS),
+    "electrical": ("30/50 Amp RV Electrical Load Calculator - RV Toolkit",
+                   "Estimate RV shore power load on 30A or 50A service and see breaker headroom.",
+                   "30A / 50A Electrical Load", "Add up what is running to see whether you are within your campground service and breaker limits.",
+                   ELEC_BODY, ELEC_JS),
+    "power": ("RV Battery & Solar Sizing Calculator - RV Toolkit",
+              "Size an RV battery bank, solar array, charge controller, and inverter from daily energy use.",
+              "Battery &amp; Solar Sizing", "Estimate your daily energy use and the battery bank, panels, controller, and inverter to cover it.",
+              POWER_BODY, POWER_JS),
+    "tanks": ("RV Propane & Water Duration Calculator - RV Toolkit",
+              "Estimate how long propane and fresh/gray water will last while camping.",
+              "Propane &amp; Water", "Estimate how many days your propane and water tanks will last.",
+              TANKS_BODY, TANKS_JS),
+    "maintenance": ("RV Maintenance Checklists - Pre-Trip, Seasonal, Winterizing - RV Toolkit",
+                    "Printable RV pre-trip, spring, winterizing, and annual maintenance checklists saved in your browser.",
+                    "Maintenance Checklists", "Pre-trip, spring de-winterizing, fall winterizing, and annual checklists. Check items off &mdash; progress stays in your browser.",
+                    MAINT_BODY, None),
+    "towing": ("RV Towing & Hitch Guide - RV Toolkit",
+               "Check tow rating, GCWR, tongue weight and payload, plus a hitch class guide and towing tips.",
+               "Towing &amp; Hitch Guide", "Check your tow vehicle and trailer against common safe-towing guidelines.",
+               TOWING_BODY, TOWING_JS),
+    "trip": ("RV Trip & Fuel Cost Calculator - RV Toolkit",
+             "Estimate RV trip fuel, campsite, and total cost.",
+             "Trip &amp; Fuel Cost", "Estimate fuel, campsite fees, and the total cost of a trip.",
+             TRIP_BODY, TRIP_JS),
+    "manuals": ("RV Owner's Manuals Directory - Links to Official Manufacturer Pages - RV Toolkit",
+                "Searchable directory of links to official RV, appliance, and component manufacturer support pages, with a manual search builder.",
+                "Owner's Manuals", "Find official owner's manuals for RVs, trailers, and major components. Links go to the manufacturers' own sites.",
+                MANUALS_BODY, None),
+}
+
+
+def build_extra_pages() -> Dict[str, str]:
+    pages: Dict[str, str] = {}
+    for slug, (title, desc, h1, lead, body, js) in EXTRA_PAGES.items():
+        if slug == "maintenance":
+            js = build_maintenance_js()
+        elif slug == "manuals":
+            js = build_manuals_js()
+        pages[f"{slug}/index.html"] = render_page(slug + "/", title, desc, h1, lead, body, js)
+    return pages
+
+
 def scaffold_toolkit(target_dir: Path, force: bool = False) -> Dict[str, str]:
     """Write all toolkit files into target_dir."""
     files: Dict[str, str] = {
-        "calculator/index.html": CALCULATOR_HTML.lstrip(),
-        "landing/index.html": LANDING_HTML.lstrip(),
+        "calculator/index.html": inject_nav(CALCULATOR_HTML.lstrip(), "../", "calculator/"),
+        "landing/index.html": inject_nav(LANDING_HTML.lstrip(), "", ""),
         "scripts/epn_links.py": EPN_LINKS_PY.lstrip(),
         "scripts/deal_bot.py": DEAL_BOT_PY.lstrip(),
         "watchlist.example.json": WATCHLIST_EXAMPLE_JSON.lstrip(),
     }
+    files.update(build_extra_pages())
 
     statuses: Dict[str, str] = {}
     for rel_path, content in files.items():
@@ -2029,6 +2884,18 @@ def scaffold_toolkit(target_dir: Path, force: bool = False) -> Dict[str, str]:
         statuses[rel_path] = "written"
 
     return statuses
+
+
+def assemble_site(build_dir: Path, site_dir: Path) -> None:
+    """Copy built pages into a Pages-ready tree: landing at the root, tool pages in subfolders."""
+    if site_dir.exists():
+        shutil.rmtree(site_dir)
+    site_dir.mkdir(parents=True)
+    shutil.copy2(build_dir / "landing" / "index.html", site_dir / "index.html")
+    for slug in ["calculator", *EXTRA_PAGES]:
+        (site_dir / slug).mkdir()
+        shutil.copy2(build_dir / slug / "index.html", site_dir / slug / "index.html")
+    (site_dir / ".nojekyll").write_text("", encoding="utf-8")
 
 
 def main() -> None:
@@ -2046,11 +2913,21 @@ def main() -> None:
         action="store_true",
         help="Overwrite existing files if they already exist.",
     )
+    parser.add_argument(
+        "--site-dir",
+        type=Path,
+        default=None,
+        help="Also assemble a deployable static site here (landing page at the root).",
+    )
     args = parser.parse_args()
 
     results = scaffold_toolkit(args.out_dir, force=args.force)
     for rel_path, status in results.items():
         print(f"{rel_path}: {status}")
+
+    if args.site_dir:
+        assemble_site(args.out_dir, args.site_dir)
+        print(f"site assembled in {args.site_dir}")
 
 
 if __name__ == "__main__":

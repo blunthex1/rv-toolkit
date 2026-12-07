@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RV Towing & Hitch Guide - RV Toolkit</title>
+<meta name="description" content="Check tow rating, GCWR, tongue weight and payload, plus a hitch class guide and towing tips." />
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--card:#1c2029;--text:#eef1f6;--muted:#a4adbd;--accent:#3b82f6;--border:#282d37;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:1.75rem 1rem 4rem}
+h1{font-size:1.8rem;margin-bottom:.35rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.lead{color:var(--muted);max-width:720px;margin-bottom:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:.45rem .55rem;font-size:.95rem}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.5rem .9rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+button.secondary,.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+button.secondary:hover,.btn.secondary:hover{color:#fff}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem}
+.stat .k{font-size:.76rem;color:var(--muted)}
+.stat .v{font-size:1.25rem;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:6px;border:1px solid var(--border);background:var(--card);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td input,td select{padding:.3rem .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.checklist{list-style:none}
+.checklist li{padding:.3rem 0;border-bottom:1px solid var(--border)}
+.checklist label{display:flex;gap:.55rem;align-items:flex-start;color:var(--text);font-size:.95rem;margin:0;cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.bar{height:10px;background:#0f1115;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:.4rem}
+.bar>div{height:100%;background:var(--ok);width:0}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.dir .card{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.tag{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{align-self:flex-start;font-size:.72rem;border-radius:4px;padding:.1rem .4rem;border:1px solid var(--border)}
+.badge.v{color:var(--ok);border-color:var(--ok)}.badge.u{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.disclaimer{border-left:4px solid var(--warn)}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem}
+a{color:#7ab0ff}
+@media print{body{background:#fff;color:#000}.card,.stat{background:#fff;border-color:#999}button,.chips,.row .btn{display:none}}
+
+.rvnav{background:#10131a;border-bottom:1px solid #282d37;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:sticky;top:0;z-index:50}
+.rvnav ul{list-style:none;margin:0 auto;padding:.45rem .75rem;display:flex;flex-wrap:wrap;gap:.25rem;max-width:1100px}
+.rvnav a{display:block;padding:.35rem .65rem;border-radius:6px;color:#a4adbd;text-decoration:none;font-size:.86rem;font-weight:500}
+.rvnav a:hover{background:#1c2029;color:#fff}
+.rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
+@media print{.rvnav{display:none}}
+</style>
+</head>
+<body>
+<nav class="rvnav" aria-label="RV toolkit"><ul><li><a href="../">Home</a></li><li><a href="../calculator/">Payload</a></li><li><a href="../tires/">Tires</a></li><li><a href="../electrical/">Electrical</a></li><li><a href="../power/">Power &amp; Solar</a></li><li><a href="../tanks/">Propane &amp; Water</a></li><li><a href="../maintenance/">Maintenance</a></li><li><a href="../towing/" aria-current="page">Towing</a></li><li><a href="../trip/">Trip Cost</a></li><li><a href="../manuals/">Owner's Manuals</a></li></ul></nav>
+<main class="wrap">
+<h1>Towing &amp; Hitch Guide</h1>
+<p class="lead">Check your tow vehicle and trailer against common safe-towing guidelines.</p>
+
+<section class="card">
+<h2>Tow vehicle &amp; trailer check</h2>
+<div class="grid">
+<div><label for="trate">Tow rating (lb)</label><input id="trate" type="number" min="0" value="7500"></div>
+<div><label for="gcwr">GCWR (lb)</label><input id="gcwr" type="number" min="0" value="14000"></div>
+<div><label for="veh">Tow vehicle weight, ready to go (lb)</label><input id="veh" type="number" min="0" value="5600"></div>
+<div><label for="pay">Payload capacity (lb, door placard)</label><input id="pay" type="number" min="0" value="1600"></div>
+<div><label for="cargo">Passengers + cargo in vehicle (lb)</label><input id="cargo" type="number" min="0" value="500"></div>
+<div><label for="trl">Loaded trailer weight (lb)</label><input id="trl" type="number" min="0" value="6200"></div>
+<div><label for="tw">Tongue / pin weight (lb)</label><input id="tw" type="number" min="0" value="780"></div>
+<div><label for="ttype">Trailer type</label><select id="ttype"><option value="conv">Conventional (bumper pull)</option><option value="fifth">Fifth wheel / gooseneck</option></select></div>
+</div>
+<div id="checks"></div>
+<p class="note">Guidelines used: trailer under ~80% of tow rating; vehicle + cargo + trailer under GCWR; tongue weight 10&ndash;15% of trailer (conventional) or 15&ndash;25% pin weight (fifth wheel); tongue weight must fit within remaining payload. Weigh at a CAT scale for real numbers.</p>
+</section>
+
+<section class="card">
+<h2>Hitch classes (typical ratings)</h2>
+<table>
+<thead><tr><th>Class</th><th>Max trailer weight</th><th>Max tongue weight</th></tr></thead>
+<tbody>
+<tr><td>I</td><td>~2,000 lb</td><td>~200 lb</td></tr>
+<tr><td>II</td><td>~3,500 lb</td><td>~350 lb</td></tr>
+<tr><td>III</td><td>~5,000 lb (up to ~8,000 lb weight-distributing)</td><td>~500 lb (up to ~800 lb WD)</td></tr>
+<tr><td>IV</td><td>~10,000 lb (up to ~12,000 lb WD)</td><td>~1,000 lb (up to ~1,200 lb WD)</td></tr>
+<tr><td>V</td><td>12,000+ lb</td><td>1,200+ lb</td></tr>
+</tbody></table>
+<p class="note">Ratings vary by manufacturer and vehicle. The effective limit is the lowest-rated component: receiver, ball, ball mount, coupler, or the vehicle itself.</p>
+</section>
+
+<section class="card">
+<h2>Towing tips</h2>
+<ul style="padding-left:1.2rem">
+<li>Use a weight-distributing hitch with sway control when the trailer is heavy relative to the vehicle or the manufacturer requires it.</li>
+<li>Level the loaded trailer (nose slightly low is fine, nose high is not) and keep heavy items low and forward of the axle.</li>
+<li>Install a brake controller and test it at low speed before every trip.</li>
+<li>Leave extra following distance; use tow/haul mode and a lower gear on grades.</li>
+<li>Check tire pressures cold and torque lug nuts after the first 50 miles on newly mounted wheels.</li>
+</ul>
+</section>
+
+<footer>
+Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
+Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+</footer>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d}) : "-";
+function setMsg(id, cls, text) { const e = $(id); e.className = "msg " + cls; e.textContent = text; }
+
+function row(label, cls, text) {
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  d.textContent = label + ": " + text; return d;
+}
+function calc() {
+  const trl = num("trl"), tw = num("tw"), out = $("checks");
+  out.replaceChildren();
+  const trate = num("trate");
+  const pct = trate ? trl / trate * 100 : 0;
+  out.append(row("Trailer vs. tow rating", pct > 100 ? "bad" : pct > 80 ? "warn" : "ok", fmt(trl) + " lb is " + fmt(pct) + "% of " + fmt(trate) + " lb"));
+  const comb = num("veh") + num("cargo") + trl;
+  out.append(row("Combined weight vs. GCWR", comb > num("gcwr") ? "bad" : comb > num("gcwr") * 0.95 ? "warn" : "ok", fmt(comb) + " lb of " + fmt(num("gcwr")) + " lb"));
+  const twPct = trl ? tw / trl * 100 : 0;
+  const lo = $("ttype").value === "conv" ? 10 : 15, hi = $("ttype").value === "conv" ? 15 : 25;
+  out.append(row("Tongue / pin weight", twPct < lo || twPct > hi ? "warn" : "ok", fmt(twPct, 1) + "% of trailer (target " + lo + "-" + hi + "%)"));
+  const left = num("pay") - num("cargo") - tw;
+  out.append(row("Payload remaining after tongue weight", left < 0 ? "bad" : left < 100 ? "warn" : "ok", fmt(left) + " lb"));
+}
+document.addEventListener("input", calc);
+calc();
+
+</script>
+</body>
+</html>
