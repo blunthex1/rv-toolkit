@@ -1,0 +1,20 @@
+[
+  {
+    "item_id": "ebay-rv-regulator-1",
+    "title": "Lead-Free Brass RV Water Pressure Regulator w/ Gauge",
+    "url": "https://www.ebay.com/itm/123456789?var=111",
+    "current_price": 24.99,
+    "min_drop_pct": 15.0,
+    "caveat": "Confirm 3/4-inch GHT threads and check for open-box or missing washer notes.",
+    "customid": "rv_deal_bot"
+  },
+  {
+    "item_id": "ebay-rv-surge-30a-1",
+    "title": "30A RV Circuit Analyzer & Surge Protector",
+    "url": "https://www.ebay.com/itm/987654321?var=222",
+    "current_price": 79.00,
+    "min_drop_pct": 12.0,
+    "caveat": "Verify TT-30 shore plug fitment and outdoor weather protection before buying.",
+    "customid": "rv_deal_bot"
+  }
+]

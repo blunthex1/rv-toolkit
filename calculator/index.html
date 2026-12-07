@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RV Payload &amp; Tongue Weight Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --input-bg: #1f242e;
+      --text: #eef1f6;
+      --muted: #a4adbd;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #282d37;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { font-size: 0.8rem; padding: 0.38rem 0.65rem; }
+    .btn-secondary {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .disclosure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .field { margin-bottom: 0.95rem; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+    label span.hint { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+    input[type="number"], select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .helper-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 6px;
+      padding: 0.85rem;
+      margin-bottom: 0.95rem;
+    }
+    .helper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .helper-title { font-size: 0.86rem; font-weight: 600; color: #93c5fd; }
+    .helper-readout { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+    .helper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .helper-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+    }
+    .preset-btn {
+      background: var(--input-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn.active, .preset-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .helper-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .helper-note { font-size: 0.79rem; color: var(--muted); line-height: 1.4; }
+    .results {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .stat {
+      background: var(--input-bg);
+      padding: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .stat-val { font-size: 1.3rem; font-weight: 700; }
+    .stat-sub { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; }
+    .status-banner {
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+    .status-ok { background: rgba(34, 197, 94, 0.14); border: 1px solid var(--ok); color: #86efac; }
+    .status-warn { background: rgba(245, 158, 11, 0.14); border: 1px solid var(--warn); color: #fcd34d; }
+    .status-danger { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fca5a5; }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-card h2 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .section-card > p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .checklist-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+    .checklist-card h3 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .checklist-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .checklist { list-style: none; display: grid; gap: 0.55rem; }
+    .checklist li label {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0.55rem;
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .checklist li.checked span.check-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .links-card { display: flex; flex-direction: column; gap: 0.65rem; }
+    .links-card h3 { font-size: 0.95rem; margin-bottom: 0.1rem; }
+    .links-note { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
+    .gear-links { display: flex; flex-direction: column; gap: 0.55rem; }
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+    .scale-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+    }
+    .scale-item h3 { font-size: 0.92rem; margin-bottom: 0.25rem; }
+    .scale-item p { font-size: 0.83rem; color: var(--muted); }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .print-sheet { display: none; }
+    @media print {
+      @page { margin: 0.5in; }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        font-size: 10.5pt;
+        line-height: 1.4;
+      }
+      .container { max-width: 100% !important; }
+      .no-print, .disclosure, .grid, .results, .section-card, footer {
+        display: none !important;
+      }
+      .print-sheet { display: block !important; }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 0.45rem;
+        margin-bottom: 0.85rem;
+      }
+      .print-header h1 { font-size: 15pt; color: #111827; margin: 0; }
+      .print-date { font-size: 9pt; color: #4b5563; }
+      .print-status {
+        border: 1.5px solid #111827;
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+        padding: 0.55rem 0.8rem;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-bottom: 0.85rem;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0.85rem;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #d1d5db;
+        padding: 0.38rem 0.6rem;
+        text-align: left;
+        font-size: 9.5pt;
+      }
+      .print-table th { background: #f9fafb !important; font-weight: 600; width: 65%; }
+      .print-table td { text-align: right; font-variant-numeric: tabular-nums; }
+      .print-section-title {
+        font-size: 10.5pt;
+        font-weight: 700;
+        margin: 0.7rem 0 0.3rem;
+        color: #111827;
+      }
+      .print-checklist { margin-left: 1.2rem; font-size: 9.2pt; }
+      .print-checklist li { margin-bottom: 0.2rem; }
+      .print-notes {
+        font-size: 9pt;
+        color: #374151;
+        border-top: 1px solid #d1d5db;
+        padding-top: 0.55rem;
+        margin-top: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>RV Payload &amp; Tongue Weight Calculator</h1>
+        <p class="subtitle">
+          Check real-world loaded tongue weight, tow rating margin, and tow-vehicle payload before hitting the road.
+        </p>
+      </div>
+      <button type="button" id="printBtn" class="btn btn-secondary no-print">
+        Print / Save PDF Summary
+      </button>
+    </header>
+
+    <div class="disclosure">
+      <strong>Disclosure:</strong> Gear links below are affiliate links. If you buy through them,
+      I may earn a small commission at no extra cost to you.
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. Tow Vehicle &amp; Ratings</h2>
+        <div class="field">
+          <label for="maxPayload">Door-Jamb Max Payload (lbs) <span class="hint">Yellow sticker</span></label>
+          <input type="number" id="maxPayload" value="1850" min="0" step="10" />
+        </div>
+        <div class="field">
+          <label for="maxTowRating">Max Tow Rating (lbs) <span class="hint">Optional check</span></label>
+          <input type="number" id="maxTowRating" value="9500" min="0" step="100" />
+        </div>
+        <div class="field">
+          <label for="passengers">Passengers &amp; Pets (lbs) <span class="hint">Total in cab</span></label>
+          <input type="number" id="passengers" value="380" min="0" step="10" />
+        </div>
+        <div class="field">
+          <label for="bedCargo">Truck Bed / Trunk Cargo (lbs) <span class="hint">Tools, cooler, generator</span></label>
+          <input type="number" id="bedCargo" value="150" min="0" step="10" />
+        </div>
+        <div class="field">
+          <label for="hitchWeight">WDH / Fifth-Wheel Hitch Weight (lbs) <span class="hint">Typically 75-150 lbs</span></label>
+          <input type="number" id="hitchWeight" value="95" min="0" step="5" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. Trailer / RV Loaded Weight</h2>
+        <div class="field">
+          <label for="hitchType">Trailer Type</label>
+          <select id="hitchType">
+            <option value="travel" selected>Travel Trailer (10%-15% Tongue Rule)</option>
+            <option value="fifth">Fifth-Wheel / Gooseneck (18%-22% Pin Rule)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dryWeight">Trailer Unloaded / Dry Weight (lbs)</label>
+          <input type="number" id="dryWeight" value="6200" min="0" step="50" />
+        </div>
+
+        <div class="helper-box no-print">
+          <div class="helper-header">
+            <span class="helper-title">Fresh Water Tank Quick Helper (8.34 lbs/gal)</span>
+            <span class="helper-readout" id="waterWeightReadout">0.0 gal = 0 lbs</span>
+          </div>
+          <div class="helper-row">
+            <div>
+              <label for="waterCapGal">Tank Size (gal)</label>
+              <input type="number" id="waterCapGal" value="40" min="0" step="1" />
+            </div>
+            <div>
+              <label for="waterFillPct">Fill Level (%)</label>
+              <input type="number" id="waterFillPct" value="0" min="0" max="100" step="5" />
+            </div>
+          </div>
+          <div class="helper-presets" role="group" aria-label="Water fill presets">
+            <button type="button" class="preset-btn water-preset active" data-fill="0">Empty (0%)</button>
+            <button type="button" class="preset-btn water-preset" data-fill="33">1/3 (33%)</button>
+            <button type="button" class="preset-btn water-preset" data-fill="50">1/2 (50%)</button>
+            <button type="button" class="preset-btn water-preset" data-fill="100">Full (100%)</button>
+          </div>
+          <div class="helper-actions">
+            <span class="helper-note">Sets trailer cargo to this water weight (or add to existing).</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" id="setWaterBtn" class="btn btn-sm btn-secondary">Use Water Weight</button>
+              <button type="button" id="addWaterBtn" class="btn btn-sm">+ Add to Cargo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="trailerCargo">Water, Propane, Batteries &amp; Gear (lbs) <span class="hint">Total added trailer weight</span></label>
+          <input type="number" id="trailerCargo" value="1100" min="0" step="25" />
+        </div>
+
+        <div class="field">
+          <label for="tonguePct">Estimated Tongue / Pin Percentage (%)</label>
+          <input type="number" id="tonguePct" value="13" min="5" max="30" step="0.5" />
+        </div>
+
+        <div class="helper-box no-print">
+          <div class="helper-header">
+            <span class="helper-title" id="pctGuideTitle">Tongue Weight % Guide (10%-15% Rule)</span>
+            <span class="helper-readout" id="pctGuideTarget">Rule: 10%-15%</span>
+          </div>
+          <div class="helper-presets" id="pctPresets" role="group" aria-label="Tongue percentage presets"></div>
+          <p class="helper-note" id="pctGuideTip"></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="results">
+      <div class="results-grid">
+        <div class="stat">
+          <div class="stat-label">Loaded Trailer Weight</div>
+          <div class="stat-val" id="outLoadedTrailer">7,300 lbs</div>
+          <div class="stat-sub" id="outTowMargin">Tow rating check</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Est. Tongue / Pin Weight</div>
+          <div class="stat-val" id="outTongueWeight">949 lbs</div>
+          <div class="stat-sub" id="outPctSub">13% of loaded trailer</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Payload Used</div>
+          <div class="stat-val" id="outUsedPayload">1,574 lbs</div>
+          <div class="stat-sub">Cab + bed + hitch + tongue</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Remaining Payload Margin</div>
+          <div class="stat-val" id="outRemaining">276 lbs</div>
+          <div class="stat-sub">Against door-jamb payload</div>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner status-ok">
+        Within payload limit with 276 lbs margin. Verify actual axle weights on a CAT scale.
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Recommended Setup, Fitment &amp; Departure Checks</h2>
+      <p id="gearRecommendation"></p>
+
+      <div class="two-col">
+        <div class="checklist-card">
+          <h3>Check Before Buying Gear</h3>
+          <p class="checklist-sub" id="checklistContext">Verify fitment specs before ordering:</p>
+          <ul class="checklist" id="buyChecklist"></ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>Pre-Departure &amp; Scale Checklist</h3>
+          <p class="checklist-sub">Run through before towing or weighing at a scale:</p>
+          <ul class="checklist" id="departureChecklist"></ul>
+        </div>
+      </div>
+
+      <div class="links-card" style="margin-top: 1.15rem;">
+        <h3>Gear Categories to Compare</h3>
+        <p class="links-note">
+          Only order once the fitment checks above match your receiver, hitch, and tire ratings.
+        </p>
+        <div class="gear-links">
+          <a class="btn" href="https://example.com/aff-wdh-hitch" rel="nofollow sponsored">
+            Compare Weight-Distribution Hitches
+          </a>
+          <a class="btn" href="https://example.com/aff-tongue-scale" rel="nofollow sponsored">
+            Compare Tongue &amp; Pin Weight Scales
+          </a>
+          <a class="btn" href="https://example.com/aff-tpms" rel="nofollow sponsored">
+            Compare Trailer TPMS Kits
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>How to Read a Commercial / CAT Scale Ticket</h2>
+      <p>
+        Estimators get you close-a three-pad scale weigh tells you what your axles actually carry when hitched and loaded.
+      </p>
+      <div class="scale-grid">
+        <div class="scale-item">
+          <h3>Pad 1: Front / Steer Axle</h3>
+          <p>Check against Front GAWR. Tongue weight can lever weight off the front axle; a weight-distribution hitch helps restore steering/braking bite.</p>
+        </div>
+        <div class="scale-item">
+          <h3>Pad 2: Rear / Drive Axle</h3>
+          <p>Check against Rear GAWR. Rear payload often hits its ceiling before overall tow rating-watch cab passengers, bed gear, and tongue/pin weight.</p>
+        </div>
+        <div class="scale-item">
+          <h3>Pad 3: Trailer Axle(s)</h3>
+          <p>Check against Trailer GAWR and tire load ratings. Note that trailer axle weight plus tongue/pin weight equals approximate loaded trailer weight.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="printSummary" class="print-sheet" aria-hidden="true">
+      <div class="print-header">
+        <h1>RV Payload &amp; Tongue Weight Breakdown</h1>
+        <span class="print-date" id="printTimestamp"></span>
+      </div>
+      <div id="printStatusBanner" class="print-status"></div>
+      <div class="print-section-title">Tow Vehicle &amp; Load Inputs</div>
+      <table class="print-table">
+        <tbody>
+          <tr><th>Trailer Setup Type</th><td id="pType"></td></tr>
+          <tr><th>Door-Jamb Max Payload</th><td id="pMaxPayload"></td></tr>
+          <tr><th>Max Tow Rating</th><td id="pMaxTow"></td></tr>
+          <tr><th>Passengers &amp; Pets in Cab</th><td id="pPassengers"></td></tr>
+          <tr><th>Tow Vehicle Bed / Cargo</th><td id="pBedCargo"></td></tr>
+          <tr><th>Hitch / Weight-Distribution Hardware Weight</th><td id="pHitchWeight"></td></tr>
+          <tr><th>Trailer Unloaded / Dry Weight</th><td id="pDryWeight"></td></tr>
+          <tr><th>Fresh Water Tank Estimate</th><td id="pWaterEstimate"></td></tr>
+          <tr><th>Total Trailer Cargo (Water, Propane, Gear)</th><td id="pTrailerCargo"></td></tr>
+          <tr><th>Estimated Tongue / Pin Weight (%)</th><td id="pTonguePct"></td></tr>
+        </tbody>
+      </table>
+      <div class="print-section-title">Calculated Totals</div>
+      <table class="print-table">
+        <tbody>
+          <tr><th>Estimated Loaded Trailer Weight</th><td id="pLoadedTrailer"></td></tr>
+          <tr><th>Tow Rating Margin</th><td id="pTowMargin"></td></tr>
+          <tr><th>Estimated Tongue / Pin Weight</th><td id="pTongueWeight"></td></tr>
+          <tr><th>Total Payload Used on Tow Vehicle</th><td id="pUsedPayload"></td></tr>
+          <tr><th>Remaining Payload Margin</th><td id="pRemaining"></td></tr>
+        </tbody>
+      </table>
+      <div class="print-section-title">Check Before Buying Gear</div>
+      <ul class="print-checklist" id="pBuyChecklist"></ul>
+      <div class="print-section-title">Pre-Departure &amp; Scale Checklist</div>
+      <ul class="print-checklist" id="pDepartureChecklist"></ul>
+      <div class="print-notes">
+        <p id="pGearNote"></p>
+        <p style="margin-top: 0.35rem;">
+          Planning estimate only-confirm actual front/rear axle weights (GAWR), GVWR, and GCWR on a certified scale before towing.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        For planning estimates only. Always verify front/rear axle ratings (GAWR) and GVWR on a certified commercial scale before towing.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const LBS_PER_GALLON = 8.34;
+    const PCT_PRESETS = {
+      travel: [
+        { pct: 10, label: "10% Min TT" },
+        { pct: 12.5, label: "12.5% Avg TT" },
+        { pct: 15, label: "15% Max TT" }
+      ],
+      fifth: [
+        { pct: 18, label: "18% Light 5th" },
+        { pct: 20, label: "20% Avg 5th" },
+        { pct: 22, label: "22% Heavy 5th" }
+      ]
+    };
+    const DEPARTURE_ITEMS = [
+      { key: "tires_cold", text: "Check cold tire PSI on tow vehicle and trailer tires (plus spare)." },
+      { key: "coupler_chains", text: "Confirm coupler latch/lock, safety chains crossed, and breakaway cable attached." },
+      { key: "brake_lights", text: "Test trailer running lights, brake lights, turn signals, and brake controller gain." },
+      { key: "cat_scale", text: "Weigh hitched on a 3-pad scale to verify Steer, Rear, and Trailer axle ratings." }
+    ];
+    const ids = [
+      "maxPayload", "maxTowRating", "passengers", "bedCargo", "hitchWeight",
+      "hitchType", "dryWeight", "waterCapGal", "waterFillPct",
+      "trailerCargo", "tonguePct"
+    ];
+    const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const printBtn = document.getElementById("printBtn");
+    const buyChecklistEl = document.getElementById("buyChecklist");
+    const departureChecklistEl = document.getElementById("departureChecklist");
+    const printBuyChecklistEl = document.getElementById("pBuyChecklist");
+    const printDepartureChecklistEl = document.getElementById("pDepartureChecklist");
+    const waterPresetBtns = Array.from(document.querySelectorAll(".water-preset"));
+    const pctPresetsContainer = document.getElementById("pctPresets");
+    const checkedState = {};
+
+    function renderPctPresets(typeKey, activePct) {
+      pctPresetsContainer.innerHTML = "";
+      const list = PCT_PRESETS[typeKey] || PCT_PRESETS.travel;
+      list.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (Math.abs(item.pct - activePct) < 0.05 ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          els.tonguePct.value = item.pct;
+          syncPctPresetHighlight();
+          calculate();
+        });
+        pctPresetsContainer.appendChild(btn);
+      });
+    }
+
+    function syncPctPresetHighlight() {
+      const currentPct = parseFloat(els.tonguePct.value) || 0;
+      pctPresetsContainer.querySelectorAll("button").forEach(btn => {
+        const match = btn.textContent.match(/^([\d.]+)%/);
+        const btnPct = match ? parseFloat(match[1]) : NaN;
+        btn.classList.toggle("active", !Number.isNaN(btnPct) && Math.abs(btnPct - currentPct) < 0.05);
+      });
+    }
+
+    function updatePctGuideCopy(isFifthWheel, tonguePct) {
+      const titleEl = document.getElementById("pctGuideTitle");
+      const targetEl = document.getElementById("pctGuideTarget");
+      const tipEl = document.getElementById("pctGuideTip");
+      if (isFifthWheel) {
+        titleEl.textContent = "Pin Weight % Guide (18%-22% Rule)";
+        targetEl.textContent = "Target: 18%-22%";
+        tipEl.textContent =
+          "Most fifth-wheels land near 18%-22% of loaded weight on the kingpin. Slide-outs, front storage, and generator weight shift pin percentage up or down.";
+        return;
+      }
+      titleEl.textContent = "Tongue Weight % Guide (10%-15% Rule)";
+      let bandNote = "12%-15% is the sweet spot for most travel trailers.";
+      if (tonguePct < 10) {
+        bandNote = "Under 10% can increase trailer sway-check rear cargo or rear tank weight.";
+      } else if (tonguePct > 15) {
+        bandNote = "Above 15% puts extra load on your hitch and rear axle-check front propane, batteries, and WDH setup.";
+      }
+      targetEl.textContent = "Rule: 10%-15%";
+      tipEl.textContent = `${bandNote} Front tongue propane/batteries raise %; gear behind the axle lowers %.`;
+    }
+
+    els.hitchType.addEventListener("change", () => {
+      const isFifth = els.hitchType.value === "fifth";
+      const defaultPct = isFifth ? 20 : 13;
+      els.tonguePct.value = defaultPct;
+      renderPctPresets(els.hitchType.value, defaultPct);
+      calculate();
+    });
+
+    ids.forEach(id => {
+      if (id !== "hitchType") {
+        els[id].addEventListener("input", () => {
+          if (id === "waterFillPct") syncWaterPresetHighlight(parseFloat(els.waterFillPct.value) || 0);
+          if (id === "tonguePct") syncPctPresetHighlight();
+          calculate();
+        });
+      }
+    });
+
+    waterPresetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const fill = parseFloat(btn.dataset.fill);
+        els.waterFillPct.value = fill;
+        syncWaterPresetHighlight(fill);
+        calculate();
+      });
+    });
+
+    function syncWaterPresetHighlight(fill) {
+      waterPresetBtns.forEach(btn => {
+        btn.classList.toggle("active", parseFloat(btn.dataset.fill) === fill);
+      });
+    }
+
+    function getWaterStats() {
+      const cap = Math.max(0, parseFloat(els.waterCapGal.value) || 0);
+      const fillPct = Math.min(100, Math.max(0, parseFloat(els.waterFillPct.value) || 0));
+      const gallons = cap * (fillPct / 100);
+      const weightLbs = gallons * LBS_PER_GALLON;
+      return { cap, fillPct, gallons, weightLbs };
+    }
+
+    document.getElementById("setWaterBtn").addEventListener("click", () => {
+      const { weightLbs } = getWaterStats();
+      els.trailerCargo.value = Math.round(weightLbs);
+      calculate();
+    });
+
+    document.getElementById("addWaterBtn").addEventListener("click", () => {
+      const { weightLbs } = getWaterStats();
+      const currentCargo = Math.max(0, parseFloat(els.trailerCargo.value) || 0);
+      els.trailerCargo.value = Math.round(currentCargo + weightLbs);
+      calculate();
+    });
+
+    printBtn.addEventListener("click", () => {
+      calculate();
+      document.getElementById("printTimestamp").textContent =
+        "Generated: " + new Date().toLocaleString();
+      window.print();
+    });
+
+    function fmt(num) {
+      return Math.round(num).toLocaleString("en-US") + " lbs";
+    }
+
+    function getBuyChecklistItems(isFifthWheel, tongueWeight, loadedTrailer) {
+      const targetTongueRange = `${fmt(tongueWeight * 0.85)} - ${fmt(tongueWeight * 1.15)}`;
+      if (isFifthWheel) {
+        return [
+          { key: "kingpin", text: `Confirm fifth-wheel hitch pin rating is at least ${fmt(tongueWeight)} and trailer GVWR exceeds ${fmt(loadedTrailer)}.` },
+          { key: "bed_clearance", text: "Check truck bed length and cab-to-pin clearance so tight turns do not contact the cab." },
+          { key: "scale_rating", text: `Verify scale/gauge capacity covers around ${targetTongueRange} pin weight and check rear axle GAWR.` },
+          { key: "tpms_sensors", text: "Check trailer tire load range, max cold PSI, and whether you need external or internal TPMS sensors." }
+        ];
+      }
+      return [
+        { key: "wdh_rating", text: `Match weight-distribution hitch tongue rating around ${targetTongueRange} (not just trailer gross weight).` },
+        { key: "shank_drop", text: "Measure receiver shank size (2 in. vs. 2.5 in.) and drop/rise needed to keep the trailer level." },
+        { key: "scale_cap", text: `Confirm tongue weight scale or gauge max rating covers ${fmt(tongueWeight * 1.1)} with headroom.` },
+        { key: "tpms_check", text: "Verify trailer tire max PSI and valve stem clearance before choosing TPMS sensors." }
+      ];
+    }
+
+    function renderListInto(targetUl, items, onToggle) {
+      targetUl.innerHTML = "";
+      items.forEach(item => {
+        const isChecked = Boolean(checkedState[item.key]);
+        const li = document.createElement("li");
+        if (isChecked) li.classList.add("checked");
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked;
+        cb.addEventListener("change", () => {
+          checkedState[item.key] = cb.checked;
+          li.classList.toggle("checked", cb.checked);
+          onToggle();
+        });
+        const span = document.createElement("span");
+        span.className = "check-text";
+        span.textContent = item.text;
+        label.appendChild(cb);
+        label.appendChild(span);
+        li.appendChild(label);
+        targetUl.appendChild(li);
+      });
+    }
+
+    function syncPrintList(targetUl, items) {
+      targetUl.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        const mark = checkedState[item.key] ? "[x]" : "[ ]";
+        li.textContent = `${mark} ${item.text}`;
+        targetUl.appendChild(li);
+      });
+    }
+
+    function calculate() {
+      const maxPayload = Math.max(0, parseFloat(els.maxPayload.value) || 0);
+      const maxTowRating = Math.max(0, parseFloat(els.maxTowRating.value) || 0);
+      const passengers = Math.max(0, parseFloat(els.passengers.value) || 0);
+      const bedCargo = Math.max(0, parseFloat(els.bedCargo.value) || 0);
+      const hitchWeight = Math.max(0, parseFloat(els.hitchWeight.value) || 0);
+      const dryWeight = Math.max(0, parseFloat(els.dryWeight.value) || 0);
+      const trailerCargo = Math.max(0, parseFloat(els.trailerCargo.value) || 0);
+      const tonguePct = Math.max(0, parseFloat(els.tonguePct.value) || 0);
+      const isFifthWheel = els.hitchType.value === "fifth";
+
+      updatePctGuideCopy(isFifthWheel, tonguePct);
+      syncPctPresetHighlight();
+
+      const water = getWaterStats();
+      document.getElementById("waterWeightReadout").textContent =
+        `${water.gallons.toFixed(1)} gal = ${fmt(water.weightLbs)}`;
+
+      const loadedTrailer = dryWeight + trailerCargo;
+      const tongueWeight = loadedTrailer * (tonguePct / 100);
+      const usedPayload = passengers + bedCargo + hitchWeight + tongueWeight;
+      const remaining = maxPayload - usedPayload;
+
+      const towMarginText = maxTowRating > 0
+        ? (loadedTrailer <= maxTowRating
+            ? `${fmt(maxTowRating - loadedTrailer)} under tow rating`
+            : `${fmt(loadedTrailer - maxTowRating)} OVER tow rating`)
+        : "Set tow rating above";
+
+      document.getElementById("outLoadedTrailer").textContent = fmt(loadedTrailer);
+      document.getElementById("outTowMargin").textContent = towMarginText;
+      document.getElementById("outTongueWeight").textContent = fmt(tongueWeight);
+      document.getElementById("outPctSub").textContent = `${tonguePct}% of loaded trailer`;
+      document.getElementById("outUsedPayload").textContent = fmt(usedPayload);
+      document.getElementById("outRemaining").textContent = fmt(remaining);
+
+      const banner = document.getElementById("statusBanner");
+      const gearText = document.getElementById("gearRecommendation");
+      const overTow = maxTowRating > 0 && loadedTrailer > maxTowRating;
+      let statusMessage = "";
+      if (remaining < 0 || overTow) {
+        banner.className = "status-banner status-danger";
+        if (remaining < 0 && overTow) {
+          statusMessage = `Over payload by ${fmt(Math.abs(remaining))} AND over tow rating by ${fmt(loadedTrailer - maxTowRating)}. Reduce vehicle/tongue load and trailer cargo.`;
+        } else if (remaining < 0) {
+          statusMessage = `Over payload capacity by ${fmt(Math.abs(remaining))}. Shift cargo out of the tow vehicle or reduce trailer tongue weight.`;
+        } else {
+          statusMessage = `Loaded trailer exceeds tow rating by ${fmt(loadedTrailer - maxTowRating)}. Check trailer dry/cargo weight and GCWR.`;
+        }
+      } else if (remaining < 200) {
+        banner.className = "status-banner status-warn";
+        statusMessage = `Tight margin: only ${fmt(remaining)} payload remaining. Double-check fresh water weight and scale your axles.`;
+      } else {
+        banner.className = "status-banner status-ok";
+        statusMessage = `Within payload limit with ${fmt(remaining)} margin remaining. Verify actual weights on a certified scale.`;
+      }
+      banner.textContent = statusMessage;
+
+      let gearMessage = "";
+      if (isFifthWheel) {
+        gearMessage = `Estimated pin weight is ${fmt(tongueWeight)}. Confirm your truck's rear axle rating (RAWR) and fifth-wheel hitch rating match your loaded trailer.`;
+      } else if (tongueWeight >= 500) {
+        gearMessage = `Estimated tongue weight is ${fmt(tongueWeight)}-most receivers require a weight-distribution hitch above 500 lbs tongue weight.`;
+      } else {
+        gearMessage = `Estimated tongue weight is ${fmt(tongueWeight)}. Confirm your receiver's dead-weight vs. weight-distributing rating before towing.`;
+      }
+      gearText.textContent = gearMessage;
+
+      document.getElementById("checklistContext").textContent = isFifthWheel
+        ? `For a ~${fmt(tongueWeight)} pin weight setup:`
+        : `For a ~${fmt(tongueWeight)} tongue weight setup:`;
+
+      const buyItems = getBuyChecklistItems(isFifthWheel, tongueWeight, loadedTrailer);
+      renderListInto(buyChecklistEl, buyItems, () => syncPrintList(printBuyChecklistEl, buyItems));
+      renderListInto(departureChecklistEl, DEPARTURE_ITEMS, () =>
+        syncPrintList(printDepartureChecklistEl, DEPARTURE_ITEMS)
+      );
+      syncPrintList(printBuyChecklistEl, buyItems);
+      syncPrintList(printDepartureChecklistEl, DEPARTURE_ITEMS);
+
+      document.getElementById("printStatusBanner").textContent = statusMessage;
+      document.getElementById("pType").textContent =
+        isFifthWheel ? "Fifth-Wheel / Gooseneck" : "Travel Trailer";
+      document.getElementById("pMaxPayload").textContent = fmt(maxPayload);
+      document.getElementById("pMaxTow").textContent = maxTowRating > 0 ? fmt(maxTowRating) : "Not entered";
+      document.getElementById("pPassengers").textContent = fmt(passengers);
+      document.getElementById("pBedCargo").textContent = fmt(bedCargo);
+      document.getElementById("pHitchWeight").textContent = fmt(hitchWeight);
+      document.getElementById("pDryWeight").textContent = fmt(dryWeight);
+      document.getElementById("pWaterEstimate").textContent =
+        `${water.gallons.toFixed(1)} of ${water.cap} gal (${water.fillPct}%) = ${fmt(water.weightLbs)}`;
+      document.getElementById("pTrailerCargo").textContent = fmt(trailerCargo);
+      document.getElementById("pTonguePct").textContent = `${tonguePct}%`;
+      document.getElementById("pLoadedTrailer").textContent = fmt(loadedTrailer);
+      document.getElementById("pTowMargin").textContent = towMarginText;
+      document.getElementById("pTongueWeight").textContent = fmt(tongueWeight);
+      document.getElementById("pUsedPayload").textContent = fmt(usedPayload);
+      document.getElementById("pRemaining").textContent = fmt(remaining);
+      document.getElementById("pGearNote").textContent = gearMessage;
+    }
+
+    renderPctPresets(els.hitchType.value, parseFloat(els.tonguePct.value) || 13);
+    calculate();
+  </script>
+</body>
+</html>

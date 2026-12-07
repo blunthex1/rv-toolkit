@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Essential RV Parts &amp; Maintenance Gear - Practical Picks &amp; Fitment Checks</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --card-bg: #1c2029;
+      --text: #eef1f6;
+      --muted: #a4adbd;
+      --accent: #3b82f6;
+      --border: #282d37;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.85rem; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.96rem; max-width: 660px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.78rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .disclosure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+    .disclosure strong { color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .card.hidden { display: none; }
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.55rem;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 0.35rem; }
+    .card-desc { font-size: 0.89rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .detail-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.84rem;
+    }
+    .detail-label { font-weight: 700; display: block; margin-bottom: 0.2rem; }
+    .label-fit { color: #86efac; }
+    .label-mistake { color: #fcd34d; }
+    .label-skip { color: var(--muted); }
+    .checks {
+      list-style: none;
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .checks li::before { content: "• "; color: var(--accent); font-weight: bold; }
+    .cta-btn {
+      display: block;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.62rem 0.9rem;
+      border-radius: 6px;
+    }
+    .cta-btn:hover { opacity: 0.92; }
+    .cta-sub {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .guide-box h2 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .guide-table th, .guide-table td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .guide-table th { background: var(--card-bg); color: var(--text); font-weight: 600; }
+    .guide-table td { color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>RV Parts &amp; Maintenance Gear</h1>
+        <p class="subtitle">
+          Practical hardware picks focused on fitment, real-world failure points, and avoiding expensive mistakes at the campground or shop.
+        </p>
+      </div>
+      <div class="filter-bar" role="group" aria-label="Filter by category">
+        <button type="button" class="filter-btn active" data-filter="all">All Gear</button>
+        <button type="button" class="filter-btn" data-filter="water">Water</button>
+        <button type="button" class="filter-btn" data-filter="electrical">Electrical</button>
+        <button type="button" class="filter-btn" data-filter="roof">Roof &amp; Seals</button>
+      </div>
+    </header>
+
+    <div class="disclosure">
+      <strong>Affiliate Disclosure:</strong> Outbound product buttons are affiliate links (<code>rel="nofollow sponsored"</code>).
+      If you purchase through them, a small commission may be earned at no extra cost to you. Always confirm part specs against your rig's manual before ordering.
+    </div>
+
+    <main class="grid" id="gearGrid">
+      <article class="card" data-category="water">
+        <div>
+          <span class="cat-tag">Water System</span>
+          <h2>Brass Water Pressure Regulator (With Gauge)</h2>
+          <p class="card-desc">
+            Steps down campground city-water spikes to a safe range so RV PEX lines, fittings, and valves don't get hammered.
+          </p>
+          <div class="detail-block">
+            <span class="detail-label label-fit">Who It Fits Best</span>
+            RVs hooking up to park city-water spigots where line pressure varies or exceeds 50-60 PSI.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-mistake">Common Mistake to Avoid</span>
+            Buying an unverified regulator without a gauge-you can't tell if it's creeping high or restricting flow too much while showering.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-skip">What to Skip</span>
+            Skip cheap pot-metal/zinc fittings if you tow often or park in rough conditions; lead-free brass with a readable gauge lasts much longer.
+          </div>
+          <ul class="checks">
+            <li>Confirm 3/4-inch garden hose (GHT) threads for city hookups</li>
+            <li>Check target output (typically 40-50 PSI) and flow rate</li>
+            <li>Watch for thread corrosion and inspect screen washers</li>
+          </ul>
+        </div>
+        <div>
+          <a class="cta-btn" href="https://example.com/aff-water-regulator" rel="nofollow sponsored">
+            Compare Brass Pressure Regulators
+          </a>
+          <div class="cta-sub">Affiliate link • Check thread &amp; PSI specs</div>
+        </div>
+      </article>
+
+      <article class="card" data-category="electrical">
+        <div>
+          <span class="cat-tag">Electrical</span>
+          <h2>30A / 50A RV Surge &amp; Voltage Protector</h2>
+          <p class="card-desc">
+            Guards converters, AC units, and appliances against open ground, reverse polarity, low voltage, and surges at pedestal hookups.
+          </p>
+          <div class="detail-block">
+            <span class="detail-label label-fit">Who It Fits Best</span>
+            Anyone plugging into older campground pedestals, fairgrounds, or unknown outlets.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-mistake">Common Mistake to Avoid</span>
+            Ordering a 30A unit for a 50A rig (or vice versa) without matching your shore-power cord amp rating and plug configuration.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-skip">What to Skip</span>
+            Skip basic multi-outlet strips that only block minor spikes-look for clear fault indicators or voltage protection suited to your setup.
+          </div>
+          <ul class="checks">
+            <li>Match 30A (TT-30) vs. 50A (14-50) shore power amperage</li>
+            <li>Decide between portable pedestal unit vs. hardwired/inline</li>
+            <li>Verify weather resistance if exposed to rain</li>
+          </ul>
+        </div>
+        <div>
+          <a class="cta-btn" href="https://example.com/aff-surge-protector" rel="nofollow sponsored">
+            Compare 30A &amp; 50A Surge Protectors
+          </a>
+          <div class="cta-sub">Affiliate link • Match shore amperage first</div>
+        </div>
+      </article>
+
+      <article class="card" data-category="roof">
+        <div>
+          <span class="cat-tag">Roof &amp; Seals</span>
+          <h2>Self-Leveling Lap Sealant (Horizontal Seams)</h2>
+          <p class="card-desc">
+            Flows smooth over flat roof screws, vents, and seam edges-paired with non-sag sealant for vertical walls and trim.
+          </p>
+          <div class="detail-block">
+            <span class="detail-label label-fit">Who It Fits Best</span>
+            Routine roof seam touch-ups around vents, antenna bases, and screw heads on flat/low-slope roofs.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-mistake">Common Mistake to Avoid</span>
+            Putting self-leveling sealant on vertical side walls (it runs/drips) or mixing incompatible sealant chemistries over old caulk.
+          </div>
+          <div class="detail-block">
+            <span class="detail-label label-skip">What to Skip</span>
+            Don't skip cleaning and drying the surface first-sealing over dirt, chalk, or dampness leads to early peeling and leaks.
+          </div>
+          <ul class="checks">
+            <li>Identify roof membrane (EPDM, TPO, fiberglass/aluminum)</li>
+            <li>Use self-leveling on flat seams; non-sag on vertical edges</li>
+            <li>Check cure time and application temperature window</li>
+          </ul>
+        </div>
+        <div>
+          <a class="cta-btn" href="https://example.com/aff-roof-sealant" rel="nofollow sponsored">
+            Compare Self-Leveling Sealants
+          </a>
+          <div class="cta-sub">Affiliate link • Check membrane &amp; slope</div>
+        </div>
+      </article>
+    </main>
+
+    <section class="guide-box">
+      <h2>Quick Decision Matrix Before You Click</h2>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Primary Job</th>
+            <th>Biggest Pitfall</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pressure Regulator</strong></td>
+            <td>Protects plumbing from high/spiking city water PSI</td>
+            <td>No gauge to verify actual PSI or flow drop</td>
+          </tr>
+          <tr>
+            <td><strong>Surge Protector</strong></td>
+            <td>Warns/protects against pedestal wiring faults &amp; surges</td>
+            <td>Wrong amperage (30A vs. 50A) or indoor-only box in rain</td>
+          </tr>
+          <tr>
+            <td><strong>Lap Sealant</strong></td>
+            <td>Seals flat roof seams, vents, and fasteners</td>
+            <td>Using self-leveling on vertical walls or over dirty seams</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span>Single-file static page • Zero AI runtime token cost</span>
+      <span>Always verify manufacturer ratings and local safety guidelines</span>
+    </footer>
+  </div>
+
+  <script>
+    const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+    const cards = Array.from(document.querySelectorAll(".card"));
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle("active", b === btn));
+        cards.forEach(card => {
+          const matches = filter === "all" || card.dataset.category === filter;
+          card.classList.toggle("hidden", !matches);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
