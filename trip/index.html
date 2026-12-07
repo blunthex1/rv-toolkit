@@ -60,6 +60,16 @@ a{color:#7ab0ff}
 .rvnav a:hover{background:#1c2029;color:#fff}
 .rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
 @media print{.rvnav{display:none}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
 </style>
 </head>
 <body>
@@ -91,9 +101,10 @@ a{color:#7ab0ff}
 <p class="note">Towing MPG is typically 30&ndash;50% lower than unloaded; use your own tank-to-tank numbers if available.</p>
 </section>
 
+
 <footer>
 Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
-Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="../">home page</a>).
+<p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you. See the <a href="../">home page</a> for details.</p>
 </footer>
 </main>
 <script>

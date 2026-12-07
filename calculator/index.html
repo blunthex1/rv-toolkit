@@ -328,6 +328,16 @@
 .rvnav a:hover{background:#1c2029;color:#fff}
 .rvnav a[aria-current="page"]{background:#3b82f6;color:#fff}
 @media print{.rvnav{display:none}}
+
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
 </style>
 </head>
 <body>
@@ -492,13 +502,13 @@
           Only order once the fitment checks above match your receiver, hitch, and tire ratings.
         </p>
         <div class="gear-links">
-          <a class="btn" href="https://example.com/aff-wdh-hitch" rel="nofollow sponsored">
+          <a class="btn" href="https://www.amazon.com/s?k=weight+distribution+hitch+with+sway+control&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">
             Compare Weight-Distribution Hitches
           </a>
-          <a class="btn" href="https://example.com/aff-tongue-scale" rel="nofollow sponsored">
+          <a class="btn" href="https://www.amazon.com/s?k=trailer+tongue+weight+scale&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">
             Compare Tongue &amp; Pin Weight Scales
           </a>
-          <a class="btn" href="https://example.com/aff-tpms" rel="nofollow sponsored">
+          <a class="btn" href="https://www.amazon.com/s?k=RV+TPMS+tire+pressure+monitoring+system&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">
             Compare Trailer TPMS Kits
           </a>
         </div>
@@ -569,11 +579,12 @@
       </div>
     </section>
 
-    <footer>
+    <section class="rv-picks"><h2>Gear picks on Amazon</h2><p class="rv-sub">Affiliate links. As an Amazon Associate I earn from qualifying purchases. Check current price, reviews, and fitment on Amazon before buying.</p><ul><li><strong>Sherline LM 2000 trailer tongue weight scale</strong><span>Measure tongue weight directly, up to 2,000 lb.</span><a href="https://www.amazon.com/dp/B007REK28M?tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">View on Amazon</a></li><li><strong>RV tire pressure gauge (up to 100 PSI)</strong><span>Check cold pressure before every trip.</span><a href="https://www.amazon.com/s?k=RV+tire+pressure+gauge+100+psi&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li><li><strong>RV tire pressure monitoring system (TPMS)</strong><span>Live pressure and temperature alerts while towing.</span><a href="https://www.amazon.com/s?k=RV+TPMS+tire+pressure+monitoring+system&amp;tag=campinghelp05-20" target="_blank" rel="sponsored nofollow noopener">Search on Amazon</a></li></ul></section>
+<footer>
       <p>
         For planning estimates only. Always verify front/rear axle ratings (GAWR) and GVWR on a certified commercial scale before towing.
       </p>
-    </footer>
+    <p class="rv-amz">As an Amazon Associate I earn from qualifying purchases. Some links on this site are affiliate links. If you buy through them we may earn a commission at no extra cost to you.</p></footer>
   </div>
 
   <script>
