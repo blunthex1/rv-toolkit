@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+from html import escape as html_escape
+from urllib.parse import urlencode
 from pathlib import Path
 from typing import Dict
 
@@ -2040,6 +2042,108 @@ NAV_CSS = r"""
 """
 
 
+# Amazon Associates tracking ID (public, not a secret). Change it here to re-tag every link.
+AMAZON_TAG = "campinghelp05-20"
+AMAZON_DISCLOSURE = "As an Amazon Associate I earn from qualifying purchases."
+GENERAL_DISCLOSURE = (
+    "Some links on this site are affiliate links. If you buy through them we may earn a "
+    "commission at no extra cost to you."
+)
+
+# key -> (title, note, ASIN or None, Amazon search terms used when ASIN is None).
+# ASINs were confirmed on amazon.com on LINKS_CHECKED_ON (page title matched the product).
+# Entries without an ASIN deliberately link to a tagged Amazon search instead.
+PICKS = {
+    "regulator": ("Camco brass water pressure regulator (40055)", "Protects RV plumbing from high city water pressure.", "B003BZD08U", ""),
+    "surge30": ("Progressive Industries EMS-HW30C surge protector, 30 amp", "Hardwired surge/EMS protection for 30A rigs.", "B002UC6RSA", ""),
+    "surge50": ("50 amp RV surge protector / EMS", "Match the amperage to your rig; compare current models.", None, "50 amp RV surge protector EMS"),
+    "blocks": ("Camco heavy-duty leveling blocks (44505)", "Interlocking blocks for single or dual wheels and jacks.", "B00480BWCI", ""),
+    "chocks": ("Camco RV wheel chocks, 2-pack (44414)", "Hold the trailer in place when unhitching or parking.", "B00K1C1WC2", ""),
+    "gauge": ("RV tire pressure gauge (up to 100 PSI)", "Check cold pressure before every trip.", None, "RV tire pressure gauge 100 psi"),
+    "tpms": ("RV tire pressure monitoring system (TPMS)", "Live pressure and temperature alerts while towing.", None, "RV TPMS tire pressure monitoring system"),
+    "sewer": ("Camco RhinoFLEX 20-ft sewer hose kit (39742)", "Complete hose kit with clear elbow and adapter.", "B01HPHR30U", ""),
+    "scale": ("Sherline LM 2000 trailer tongue weight scale", "Measure tongue weight directly, up to 2,000 lb.", "B007REK28M", ""),
+    "mppt": ("12V MPPT solar charge controller", "Size to your array: see the Power page.", None, "12V MPPT solar charge controller 30A"),
+    "lifepo4": ("12V LiFePO4 RV battery", "Compare capacities against your daily amp-hours.", None, "12V 100Ah LiFePO4 battery RV"),
+    "propane": ("Propane tank level gauge", "Know how much propane is left before the trip.", None, "propane tank gauge 20 lb"),
+    "antifreeze": ("RV antifreeze (propylene glycol)", "For winterizing water lines.", None, "RV antifreeze propylene glycol winterizing"),
+}
+
+PAGE_PICKS = {
+    "landing": ["regulator", "surge30", "surge50", "blocks", "chocks", "gauge", "sewer", "scale"],
+    "calculator": ["scale", "gauge", "tpms"],
+    "tires": ["gauge", "tpms", "chocks"],
+    "electrical": ["surge30", "surge50"],
+    "power": ["mppt", "lifepo4"],
+    "tanks": ["regulator", "propane", "sewer"],
+    "maintenance": ["antifreeze", "blocks", "chocks", "sewer"],
+    "towing": ["scale", "tpms", "chocks", "blocks"],
+}
+
+AMZ_CSS = r"""
+.rv-picks{max-width:1000px;margin:1.5rem auto;padding:1rem 1.2rem;background:#171a21;border:1px solid #282d37;border-radius:10px;color:#eef1f6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.rv-picks h2{font-size:1.15rem;margin-bottom:.2rem}
+.rv-picks .rv-sub{color:#a4adbd;font-size:.82rem;margin-bottom:.8rem}
+.rv-picks ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem;margin:0;padding:0}
+.rv-picks li{background:#1c2029;border:1px solid #282d37;border-radius:8px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.rv-picks strong{font-size:.92rem}
+.rv-picks span{color:#a4adbd;font-size:.82rem;flex:1}
+.rv-picks a{align-self:flex-start;background:#3b82f6;color:#fff;border-radius:6px;padding:.35rem .7rem;font-size:.82rem;font-weight:600;text-decoration:none}
+.rv-amz{width:100%;flex-basis:100%;margin-top:.5rem;font-size:.82rem;color:#a4adbd}
+"""
+
+
+def amazon_url(asin, query: str) -> str:
+    if asin:
+        return f"https://www.amazon.com/dp/{asin}?tag={AMAZON_TAG}"
+    return "https://www.amazon.com/s?" + urlencode({"k": query, "tag": AMAZON_TAG})
+
+
+def picks_html(page_key: str) -> str:
+    keys = PAGE_PICKS.get(page_key)
+    if not keys:
+        return ""
+    items = []
+    for k in keys:
+        title, note, asin, query = PICKS[k]
+        label = "View on Amazon" if asin else "Search on Amazon"
+        items.append(
+            f'<li><strong>{html_escape(title)}</strong><span>{html_escape(note)}</span>'
+            f'<a href="{html_escape(amazon_url(asin, query))}" target="_blank" '
+            f'rel="sponsored nofollow noopener">{label}</a></li>'
+        )
+    return (
+        '<section class="rv-picks"><h2>Gear picks on Amazon</h2>'
+        f'<p class="rv-sub">Affiliate links. {AMAZON_DISCLOSURE} Check current price, reviews, and fitment on Amazon before buying.</p>'
+        "<ul>" + "".join(items) + "</ul></section>"
+    )
+
+
+PLACEHOLDER_SEARCHES = {
+    "aff-water-regulator": "RV brass water pressure regulator with gauge",
+    "aff-surge-protector": "RV surge protector 30 amp 50 amp",
+    "aff-roof-sealant": "RV self-leveling lap sealant",
+    "aff-wdh-hitch": "weight distribution hitch with sway control",
+    "aff-tongue-scale": "trailer tongue weight scale",
+    "aff-tpms": "RV TPMS tire pressure monitoring system",
+}
+
+
+def tag_placeholder_links(html: str) -> str:
+    """Point the template's placeholder affiliate buttons at tagged Amazon searches."""
+    for slug, query in PLACEHOLDER_SEARCHES.items():
+        old = f'href="https://example.com/{slug}" rel="nofollow sponsored"'
+        new = f'href="{html_escape(amazon_url(None, query))}" target="_blank" rel="sponsored nofollow noopener"'
+        html = html.replace(old, new)
+    if "example.com/aff-" in html:
+        raise ValueError("untagged placeholder affiliate link remains")
+    return html
+
+
+def footer_disclosure_html() -> str:
+    return f'<p class="rv-amz">{AMAZON_DISCLOSURE} {GENERAL_DISCLOSURE}</p>'
+
+
 def nav_html(prefix: str, current: str) -> str:
     items = []
     for label, path in SITE_PAGES:
@@ -2051,11 +2155,14 @@ def nav_html(prefix: str, current: str) -> str:
     return '<nav class="rvnav" aria-label="RV toolkit"><ul>' + "".join(items) + "</ul></nav>"
 
 
-def inject_nav(html: str, prefix: str, current: str) -> str:
-    """Add the shared nav to an existing generated page."""
-    if "</head>" not in html or "<body>" not in html:
-        raise ValueError("page is missing <head> or <body>")
-    html = html.replace("</head>", "<style>" + NAV_CSS + "</style>\n</head>", 1)
+def inject_nav(html: str, prefix: str, current: str, page_key: str = "") -> str:
+    """Add the shared nav, Amazon picks, and footer disclosure to an existing generated page."""
+    if "</head>" not in html or "<body>" not in html or "<footer>" not in html:
+        raise ValueError("page is missing <head>, <body>, or <footer>")
+    html = tag_placeholder_links(html)
+    html = html.replace("</head>", "<style>" + NAV_CSS + AMZ_CSS + "</style>\n</head>", 1)
+    html = html.replace("<footer>", picks_html(page_key) + "\n<footer>", 1)
+    html = html.replace("</footer>", footer_disclosure_html() + "</footer>", 1)
     return html.replace("<body>", "<body>\n" + nav_html(prefix, current), 1)
 
 
@@ -2124,9 +2231,10 @@ PAGE_TMPL = r"""<!DOCTYPE html>
 <h1>%%H1%%</h1>
 <p class="lead">%%LEAD%%</p>
 %%BODY%%
+%%PICKS%%
 <footer>
 Estimates and guidance only &mdash; always confirm against your rig's manuals, placards, and component ratings.
-Some links on this site are affiliate links (see the Affiliate Disclosure on the <a href="%%HOME%%">home page</a>).
+<p class="rv-amz">%%DISCLOSURE%% %%GENERAL%% See the <a href="%%HOME%%">home page</a> for details.</p>
 </footer>
 </main>
 <script>
@@ -2148,7 +2256,8 @@ def render_page(slug: str, title: str, desc: str, h1: str, lead: str, body: str,
     html = PAGE_TMPL
     for key, val in (
         ("%%TITLE%%", title), ("%%DESC%%", desc), ("%%H1%%", h1), ("%%LEAD%%", lead),
-        ("%%CSS%%", PAGE_CSS + NAV_CSS), ("%%NAV%%", nav_html("../", slug)), ("%%HOME%%", "../"),
+        ("%%CSS%%", PAGE_CSS + NAV_CSS + AMZ_CSS), ("%%NAV%%", nav_html("../", slug)), ("%%HOME%%", "../"),
+        ("%%PICKS%%", picks_html(slug.rstrip("/"))), ("%%DISCLOSURE%%", AMAZON_DISCLOSURE), ("%%GENERAL%%", GENERAL_DISCLOSURE),
     ):
         html = html.replace(key, val)
     html = html.replace("%%BODY%%", body).replace("%%JS%%", JS_COMMON + js)
@@ -2865,8 +2974,8 @@ def build_extra_pages() -> Dict[str, str]:
 def scaffold_toolkit(target_dir: Path, force: bool = False) -> Dict[str, str]:
     """Write all toolkit files into target_dir."""
     files: Dict[str, str] = {
-        "calculator/index.html": inject_nav(CALCULATOR_HTML.lstrip(), "../", "calculator/"),
-        "landing/index.html": inject_nav(LANDING_HTML.lstrip(), "", ""),
+        "calculator/index.html": inject_nav(CALCULATOR_HTML.lstrip(), "../", "calculator/", "calculator"),
+        "landing/index.html": inject_nav(LANDING_HTML.lstrip(), "", "", "landing"),
         "scripts/epn_links.py": EPN_LINKS_PY.lstrip(),
         "scripts/deal_bot.py": DEAL_BOT_PY.lstrip(),
         "watchlist.example.json": WATCHLIST_EXAMPLE_JSON.lstrip(),
